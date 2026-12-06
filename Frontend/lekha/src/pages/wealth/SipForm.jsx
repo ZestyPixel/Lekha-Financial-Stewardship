@@ -346,7 +346,7 @@ export default function SIPInvestment() {
           </p>
           {answer.impact && (
             <p>
-              <strong>Impact:</strong> {answer.impact}
+              <strong>To Note:</strong> {answer.impact}
             </p>
           )}
           <p>

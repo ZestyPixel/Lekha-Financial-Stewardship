@@ -18,7 +18,6 @@ const Debt = require("./models/debt.js");
 const Transaction = require("./models/transactions.js");
 const Goal = require("./models/goals.js");
 const Profile = require("./models/profile.js");
-const Log = require("./models/logs.js");
 const Finances = require("./models/consolidatedFinances.js");
 const Session = require("./models/session.js");
 const Investment = require("./models/investment.js");
@@ -45,7 +44,6 @@ const gmail = google.gmail({ version: "v1", auth: oAuth2Client });
 const { GoogleGenAI } = require("@google/genai"); //To use gemini flash.
 const ai = new GoogleGenAI({});
 
-const { isAuth } = require("./utils/isAuth.js");
 const bcrypt = require("bcrypt");
 const authMiddleware = require("./middlewares/authMiddleware.js");
 const {

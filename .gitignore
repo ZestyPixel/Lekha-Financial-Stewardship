@@ -3,6 +3,9 @@ node_modules/
 
 # environment variables (VERY IMPORTANT)
 .env
+.env.*
+!.env.example
+!.env.production
 
 # logs
 logs

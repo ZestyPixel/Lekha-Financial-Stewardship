@@ -2,10 +2,11 @@
   "name": "backend",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "app.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node app.js"
+    "start": "node app.js",
+    "dev": "nodemon app.js"
   },
   "keywords": [],
   "author": "",
@@ -14,7 +15,6 @@
     "@google/genai": "^1.44.0",
     "axios": "^1.18.1",
     "bcrypt": "^6.0.0",
-    "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^17.2.3",
@@ -22,11 +22,10 @@
     "googleapis": "^173.0.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.1.5",
-    "node-mailjet": "^6.0.11",
     "nodemailer": "^9.0.3",
-    "nodemon": "^3.1.11",
-    "pdfkit": "^0.19.1",
-    "resend": "^6.18.1",
-    "sib-api-v3-sdk": "^8.5.0"
+    "pdfkit": "^0.19.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
   }
 }

@@ -1,4 +1,4 @@
-import Card from "../../components/card/Card";
+import "../../components/card/Card.css";
 import "./Homepage.css";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";

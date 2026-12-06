@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Landmark } from "lucide-react";
 import "./HamburgerMenu.css";
 import { Link } from "react-router-dom";
 
@@ -54,7 +55,7 @@ function Hamburger({ isOpen }) {
         <div className="debt-mode">
           <Link to={"/debt"}>
             <button className="debt-mode-button ">
-              <i className="fa-solid fa-money-check-dollar"></i>
+              <Landmark size={28} />
               <div className="tooltip">Debt</div>
             </button>
           </Link>
