@@ -1,31 +1,31 @@
+const mongoose = require("mongoose");
 const PDFDocument = require("pdfkit");
 const Transaction = require("../models/transactions");
 const User = require("../models/user");
 const Profile = require("../models/profile");
 
-async function downloadIncidentReport(req, res) {
-  const transactionId = req.query.id;
-  const explanation = req.body?.explanation?.trim();
-
-  let transaction, user, profile;
-  try {
-    transaction = await Transaction.findById(transactionId);
-
-    if (!transaction) {
-      return res.status(404).json({ message: "Transaction not found." });
-    }
-
-    const userId = transaction.userId;
-
-    user = await User.findById(userId).select(
-      "name email behavioralBaseline.averageTransactionAmount",
-    );
-
-    profile = await Profile.findOne({ userId }).select("number riskProfile");
-  } catch (err) {
-    console.error("Error fetching data for incident report:", err);
-    return res.status(500).json({ message: "Failed to fetch report data." });
+async function generateIncidentReportPDF({ transactionId, userId, explanation, res }) {
+  if (!transactionId || !mongoose.Types.ObjectId.isValid(transactionId)) {
+    return res.status(400).json({ message: "Valid transaction id is required." });
   }
+
+  const transaction = await Transaction.findById(transactionId);
+  if (!transaction) {
+    return res.status(404).json({ message: "Transaction not found." });
+  }
+
+  if (transaction.userId.toString() !== userId) {
+    return res
+      .status(403)
+      .json({ message: "Unauthorized access to transaction report." });
+  }
+
+  const [user, profile] = await Promise.all([
+    User.findById(transaction.userId).select(
+      "name email behavioralBaseline.averageTransactionAmount",
+    ),
+    Profile.findOne({ userId: transaction.userId }).select("number riskProfile"),
+  ]);
 
   const doc = new PDFDocument({ margin: 50 });
 
@@ -43,7 +43,6 @@ async function downloadIncidentReport(req, res) {
   });
 
   doc.fillColor("black");
-
   doc.moveDown(0.3);
 
   doc
@@ -225,7 +224,6 @@ async function downloadIncidentReport(req, res) {
 
   doc.font("Times-Italic").fontSize(8);
   const disclaimerHeight = doc.heightOfString(disclaimerText, { width: 500 });
-
   const spaceNeeded = 10 + 5 + disclaimerHeight;
 
   if (doc.y + spaceNeeded > doc.page.height - doc.page.margins.bottom) {
@@ -247,4 +245,4 @@ async function downloadIncidentReport(req, res) {
   doc.end();
 }
 
-module.exports = downloadIncidentReport;
+module.exports = { generateIncidentReportPDF };

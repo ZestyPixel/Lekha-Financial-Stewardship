@@ -131,7 +131,7 @@ export default function LumpsumInvestment() {
           return;
         }
 
-        if (response.ok) {
+        if (result.security) {
           setResultComponent(
             <Result
               decision={result.security.decision}
@@ -139,6 +139,8 @@ export default function LumpsumInvestment() {
               riskScore={result.security.riskScore}
             />,
           );
+        } else if (!response.ok) {
+          alert(result.error || "Lumpsum investment failed");
         }
 
         setTimeout(() => {

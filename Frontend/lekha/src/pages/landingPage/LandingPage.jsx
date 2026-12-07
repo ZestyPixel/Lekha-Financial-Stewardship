@@ -7,14 +7,11 @@ export default function LandingPage() {
   const navigate = useNavigate();
 
   async function handleDemoLogin() {
-    const email = "demouser@mail.com";
-    const password = "123";
-
-    try {
-      await login(email, password);
+    const result = await login("demouser@mail.com", "123");
+    if (result.success) {
       navigate("/homepage");
-    } catch (error) {
-      console.log(error);
+    } else {
+      alert(result.error || "Demo login failed");
     }
   }
 
@@ -33,9 +30,7 @@ export default function LandingPage() {
         </div>
         <div>
           <button className="demo" onClick={handleDemoLogin}>
-            <span className="text-demo" onClick={handleDemoLogin}>
-              Use Demo Account
-            </span>
+            <span className="text-demo">Use Demo Account</span>
           </button>
         </div>
         <div>

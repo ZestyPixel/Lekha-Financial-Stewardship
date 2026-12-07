@@ -304,7 +304,7 @@ export default function TransferWithdraw() {
           return;
         }
 
-        if (response.ok) {
+        if (result.security) {
           setResultComponent(
             <Result
               decision={result.security.decision}
@@ -312,6 +312,8 @@ export default function TransferWithdraw() {
               riskScore={result.security.riskScore}
             />,
           );
+        } else if (!response.ok) {
+          alert(result.error || "Transaction failed");
         }
 
         setTimeout(() => {

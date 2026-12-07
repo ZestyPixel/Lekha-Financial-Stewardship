@@ -133,13 +133,15 @@ export default function SIPInvestment() {
           return;
         }
 
-        if (response.ok) {
+        if (result.security || response.ok) {
           setResultComponent(
             <Result
               decision={result.security?.decision || "ALLOW"}
-              reasons={result.security?.reasons}
+              reasons={result.security?.reasons || []}
             />,
           );
+        } else {
+          alert(result.error || "SIP setup failed");
         }
 
         setTimeout(() => {

@@ -7,15 +7,72 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   const accessTokenRef = useRef("");
+  const refreshPromiseRef = useRef(null);
 
   const setTokens = useCallback((token) => {
     accessTokenRef.current = token;
     setAccessToken(token);
   }, []);
 
+  const refreshAccessToken = useCallback(async () => {
+    if (refreshPromiseRef.current) {
+      return refreshPromiseRef.current;
+    }
+
+    const promise = (async () => {
+      try {
+        const response = await fetch(
+          `${import.meta.env.VITE_API_URL}/refresh_token`,
+          {
+            method: "POST",
+            credentials: "include",
+          },
+        );
+
+        if (!response.ok) {
+          throw new Error("Token refresh failed");
+        }
+
+        const data = await response.json();
+
+        if (data.accessToken && data.email) {
+          setTokens(data.accessToken);
+          setUser({
+            email: data.email,
+            name: data.name || "",
+            userId: data.userId,
+          });
+          return data.accessToken;
+        }
+
+        setUser(null);
+        setTokens("");
+        return null;
+      } catch (error) {
+        console.error("Token refresh failed:", error);
+        setUser(null);
+        setTokens("");
+        return null;
+      } finally {
+        refreshPromiseRef.current = null;
+      }
+    })();
+
+    refreshPromiseRef.current = promise;
+    return promise;
+  }, [setTokens]);
+
+  const checkAuth = useCallback(async () => {
+    try {
+      await refreshAccessToken();
+    } finally {
+      setLoading(false);
+    }
+  }, [refreshAccessToken]);
+
   useEffect(() => {
     checkAuth();
-  }, []);
+  }, [checkAuth]);
 
   useEffect(() => {
     const intervalId = setInterval(
@@ -28,80 +85,7 @@ export const AuthProvider = ({ children }) => {
     );
 
     return () => clearInterval(intervalId);
-  }, []);
-
-  const checkAuth = useCallback(async () => {
-    try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/refresh_token`,
-        {
-          method: "POST",
-          credentials: "include",
-        },
-      );
-
-      if (!response.ok) {
-        throw new Error("Auth check failed");
-      }
-
-      const data = await response.json();
-
-      if (data.accessToken && data.email) {
-        setTokens(data.accessToken);
-        setUser({
-          email: data.email,
-          name: data.name || "",
-          userId: data.userId,
-        });
-      } else {
-        setUser(null);
-        setTokens("");
-      }
-    } catch (error) {
-      console.error("Auth check failed:", error);
-      setUser(null);
-      setTokens("");
-    } finally {
-      setLoading(false);
-    }
-  }, [setTokens]);
-
-  const refreshAccessToken = useCallback(async () => {
-    try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/refresh_token`,
-        {
-          method: "POST",
-          credentials: "include",
-        },
-      );
-
-      if (!response.ok) {
-        throw new Error("Token refresh failed");
-      }
-
-      const data = await response.json();
-
-      if (data.accessToken && data.email) {
-        setTokens(data.accessToken);
-        setUser({
-          email: data.email,
-          name: data.name || "",
-          userId: data.userId,
-        });
-        return data.accessToken;
-      } else {
-        setUser(null);
-        setTokens("");
-        return null;
-      }
-    } catch (error) {
-      console.error("Token refresh failed:", error);
-      setUser(null);
-      setTokens("");
-      return null;
-    }
-  }, [setTokens]);
+  }, [refreshAccessToken]);
 
   const login = useCallback(
     async (email, password) => {
@@ -113,12 +97,11 @@ export const AuthProvider = ({ children }) => {
           body: JSON.stringify({ email, password }),
         });
 
-        if (!response.ok) {
-          const error = await response.json();
-          throw new Error(error.error || "Login failed");
-        }
-
         const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Login failed");
+        }
 
         if (data.otpRequired) {
           return { success: false, otpRequired: true, email: data.email };
@@ -232,8 +215,9 @@ export const AuthProvider = ({ children }) => {
         ? url
         : `${import.meta.env.VITE_API_URL}${url}`;
 
+      const isFormData = options.body instanceof FormData;
       const headers = {
-        "Content-Type": "application/json",
+        ...(!isFormData && { "Content-Type": "application/json" }),
         ...options.headers,
         ...(currentToken && { Authorization: `Bearer ${currentToken}` }),
       };

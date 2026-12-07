@@ -12,25 +12,33 @@ function createRefreshToken(userId) {
   });
 }
 
-function sendAccessToken(req, res, accessToken) {
-  res.send({
+function sendAccessToken(res, { accessToken, email, name, userId }) {
+  return res.json({
     accessToken,
-    email: req.body.email,
-    name: req.body.name,
-    userId: req.body.userId,
+    email,
+    name,
+    userId,
   });
 }
 
-function sendRefreshToken(res, refreshToken) {
+function getRefreshCookieOptions() {
   const isProduction = process.env.NODE_ENV === "production";
-
-  res.cookie("refreshToken", refreshToken, {
+  return {
     httpOnly: true,
     secure: isProduction,
     sameSite: isProduction ? "none" : "lax",
     path: "/refresh_token",
     maxAge: 7 * 24 * 60 * 60 * 1000,
-  });
+  };
+}
+
+function sendRefreshToken(res, refreshToken) {
+  res.cookie("refreshToken", refreshToken, getRefreshCookieOptions());
+}
+
+function clearRefreshTokenCookie(res) {
+  const { maxAge: _maxAge, ...clearOpts } = getRefreshCookieOptions();
+  res.clearCookie("refreshToken", clearOpts);
 }
 
 module.exports = {
@@ -38,4 +46,5 @@ module.exports = {
   createRefreshToken,
   sendAccessToken,
   sendRefreshToken,
+  clearRefreshTokenCookie,
 };

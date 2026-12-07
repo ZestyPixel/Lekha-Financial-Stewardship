@@ -1,14 +1,8 @@
-/**
- * Utility to look up mutual fund NAV from AMFI's official data.
- */
-
 const AMFI_NAV_URL = "https://www.amfiindia.com/spages/NAVAll.txt";
 
 let cachedAmfiData = null;
 let cacheTimestamp = 0;
 const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes
-
-/* Fetch and cache the full AMFI NAV text file. Returns an array of parsed lines: { schemeCode, isinGrowth, isinReinvestment, schemeName, nav, date } */
 
 async function getAmfiData() {
   const now = Date.now();
@@ -41,22 +35,21 @@ async function getAmfiData() {
   return parsed;
 }
 
-/**
- * Fuzzy-match a fund name against the AMFI data and return the best match.
- * Returns: { schemeCode, isin, schemeName, nav, date } or null
- */
 async function lookupFundByName(fundName) {
   try {
+    const searchName =
+      typeof fundName === "string" ? fundName.toLowerCase().trim() : "";
+    if (!searchName) return null;
+
     const data = await getAmfiData();
-    const searchName = fundName.toLowerCase().trim();
-    const searchWords = searchName.split(/\s+/);
+    const searchWords = searchName.split(/\s+/).filter(Boolean);
+    if (searchWords.length === 0) return null;
 
     let bestMatch = null;
     let bestScore = 0;
 
     for (const entry of data) {
       const name = entry.schemeName.toLowerCase();
-      // Prefer Growth variants
       if (!name.includes("growth")) continue;
 
       const matchCount = searchWords.filter((w) => name.includes(w)).length;
@@ -88,7 +81,22 @@ async function lookupFundByName(fundName) {
   }
 }
 
-/*Get current NAV for a specific scheme code.*/
+async function fetchKuveraFundDetails(fundName) {
+  const mfMatch = await lookupFundByName(fundName);
+  if (!mfMatch?.isin) return null;
+
+  try {
+    const response = await fetch(
+      `https://mf.captnemo.in/kuvera/${mfMatch.isin}`,
+    );
+    if (!response.ok) return null;
+    const mfdata = await response.json();
+    return Array.isArray(mfdata) && mfdata[0] ? mfdata[0] : null;
+  } catch (error) {
+    console.error("Failed to fetch mutual fund data:", error);
+    return null;
+  }
+}
 
 async function getNavBySchemeCode(schemeCode) {
   try {
@@ -101,7 +109,6 @@ async function getNavBySchemeCode(schemeCode) {
   }
 }
 
-/* Batch lookup: get latest NAVs for multiple scheme codes at once. Returns a Map<schemeCode, nav> */
 async function getNavBatch(schemeCodes) {
   try {
     const data = await getAmfiData();
@@ -120,4 +127,9 @@ async function getNavBatch(schemeCodes) {
   }
 }
 
-module.exports = { lookupFundByName, getNavBySchemeCode, getNavBatch };
+module.exports = {
+  lookupFundByName,
+  fetchKuveraFundDetails,
+  getNavBySchemeCode,
+  getNavBatch,
+};

@@ -32,6 +32,10 @@ const userSchema = new mongoose.Schema(
         type: Number,
         default: 0,
       },
+      transactionCount: {
+        type: Number,
+        default: 0,
+      },
       usualLoginLocation: {
         type: String,
       },

@@ -1,31 +1,36 @@
+const crypto = require("node:crypto");
 const bcrypt = require("bcrypt");
 const Session = require("../models/session");
 
 const OTP_TTL_MS = 5 * 60 * 1000; // 5 minutes
 const MAX_VERIFY_ATTEMPTS = 5;
 
-function generateSixDigitCode() {
-  return String(Math.floor(100000 + Math.random() * 900000));
-}
-
 function generateOtpCode() {
-  return generateSixDigitCode();
+  return String(crypto.randomInt(100000, 1000000));
 }
 
 async function storeOtp({ userId, plainCode, purpose, pendingAction = null }) {
   const hashedCode = await bcrypt.hash(plainCode, 10);
 
-  await Session.findOneAndUpdate(
-    { userId },
-    {
+  const update = {
+    $set: {
       otpCode: hashedCode,
       otpPurpose: purpose,
       otpExpiresAt: new Date(Date.now() + OTP_TTL_MS),
       otpVerifyAttempts: 0,
-      pendingAction: pendingAction || undefined,
     },
-    { upsert: true, new: true },
-  );
+  };
+
+  if (pendingAction) {
+    update.$set.pendingAction = pendingAction;
+  } else {
+    update.$unset = { pendingAction: 1 };
+  }
+
+  await Session.findOneAndUpdate({ userId }, update, {
+    upsert: true,
+    new: true,
+  });
 
   return { expiresInSeconds: OTP_TTL_MS / 1000 };
 }
@@ -33,7 +38,7 @@ async function storeOtp({ userId, plainCode, purpose, pendingAction = null }) {
 async function verifyOtp({ userId, purpose, submittedCode }) {
   const session = await Session.findOne({ userId });
 
-  if (!session || !session.otpCode) {
+  if (!session || !session.otpCode || session.otpPurpose !== purpose) {
     return {
       valid: false,
       reason: "No active verification code. Request a new one.",
@@ -53,7 +58,10 @@ async function verifyOtp({ userId, purpose, submittedCode }) {
     };
   }
 
-  const match = await bcrypt.compare(String(submittedCode), session.otpCode);
+  const match = await bcrypt.compare(
+    String(submittedCode || ""),
+    session.otpCode,
+  );
 
   if (!match) {
     session.otpVerifyAttempts += 1;
