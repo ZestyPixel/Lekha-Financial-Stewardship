@@ -153,7 +153,12 @@ async function generateIncidentReportPDF({ transactionId, userId, explanation, r
   doc.fillColor("black");
   doc.moveDown(0.3);
 
-  labelValueRow("Risk Score:", `${transaction.riskScore} / 100`);
+  labelValueRow(
+    "Risk Score:",
+    transaction.riskScore !== undefined && transaction.riskScore !== null
+      ? `${transaction.riskScore} / 100`
+      : "0 / 100",
+  );
   labelValueRow("User's Risk Profile:", profile?.riskProfile);
   labelValueRow(
     "User's Average Transaction:",

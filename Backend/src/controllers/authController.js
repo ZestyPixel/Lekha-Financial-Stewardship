@@ -21,6 +21,9 @@ async function issueSessionTokens(res, user) {
   const refreshToken = createRefreshToken(user.id);
   const accessToken = createAccessToken(user.id);
   user.refreshToken = await bcrypt.hash(refreshToken, 10);
+  if (!user.behavioralBaseline) {
+    user.behavioralBaseline = {};
+  }
   user.behavioralBaseline.lastLoginTime = Date.now();
   await user.save();
 

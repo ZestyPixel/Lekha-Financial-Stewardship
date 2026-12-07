@@ -6,7 +6,9 @@ function getActiveAiProvider() {
   if (configured === "lmstudio" || configured === "gemini") {
     return configured;
   }
-  return process.env.NODE_ENV === "production" ? "gemini" : "lmstudio";
+  const isProd =
+    process.env.NODE_ENV === "production" || process.env.RENDER === "true";
+  return isProd ? "gemini" : "lmstudio";
 }
 
 function getLmStudioBaseUrl() {

@@ -10,7 +10,10 @@ const {
   trustCurrentDevice,
   updateTransactionBaseline,
 } = require("../services/deviceTrustService");
-const { executeTransactionByRoute } = require("../services/transactionService");
+const {
+  verifyBankBalance,
+  executeTransactionByRoute,
+} = require("../services/transactionService");
 
 async function getInvestments(req, res) {
   try {
@@ -84,6 +87,49 @@ async function getSips(req, res) {
   }
 }
 
+async function updateSipStatus(req, res) {
+  try {
+    if (await isDuressSession(req.userId)) {
+      return res.json({ success: true });
+    }
+    const sip = await Sip.findOneAndUpdate(
+      { _id: req.params.id, userId: req.userId },
+      { $set: { status: req.body.status } },
+      { new: true, runValidators: true },
+    );
+    if (!sip) {
+      return res.status(404).json({ success: false, error: "SIP not found" });
+    }
+    return res.json({ success: true, sip });
+  } catch (err) {
+    console.error("Failed to update SIP status:", err);
+    return res
+      .status(500)
+      .json({ success: false, error: "Failed to update SIP status" });
+  }
+}
+
+async function deleteSip(req, res) {
+  try {
+    if (await isDuressSession(req.userId)) {
+      return res.json({ success: true });
+    }
+    const sip = await Sip.findOneAndDelete({
+      _id: req.params.id,
+      userId: req.userId,
+    });
+    if (!sip) {
+      return res.status(404).json({ success: false, error: "SIP not found" });
+    }
+    return res.json({ success: true });
+  } catch (err) {
+    console.error("Failed to delete SIP:", err);
+    return res
+      .status(500)
+      .json({ success: false, error: "Failed to delete SIP" });
+  }
+}
+
 async function getActiveInvestments(req, res) {
   try {
     if (await isDuressSession(req.userId)) {
@@ -95,13 +141,20 @@ async function getActiveInvestments(req, res) {
     }).sort({ createdAt: -1 });
     return res.json(investments);
   } catch {
-    return res.status(500).json({ error: "Failed to fetch active investments" });
+    return res
+      .status(500)
+      .json({ error: "Failed to fetch active investments" });
   }
 }
 
-async function verifyPinAndDuress({ req, res, user, txType, txCategory, assetType }) {
-  if (req.body.otpVerified) return { proceed: true };
-
+async function verifyPinAndDuress({
+  req,
+  res,
+  user,
+  txType,
+  txCategory,
+  assetType,
+}) {
   const { pin } = req.body;
   if (user.duressPin) {
     const isDuress = await user.compareDuressPin(pin);
@@ -141,9 +194,14 @@ async function verifyPinAndDuress({ req, res, user, txType, txCategory, assetTyp
   return { proceed: true };
 }
 
-async function handleRiskGate({ req, res, userId, txType, txCategory, assetType }) {
-  if (req.body.otpVerified) return { proceed: true };
-
+async function handleRiskGate({
+  req,
+  res,
+  userId,
+  txType,
+  txCategory,
+  assetType,
+}) {
   if (req.security.decision === "BLOCK") {
     await Transaction.create({
       userId,
@@ -257,8 +315,19 @@ async function processWealthRoute({
     });
   } catch (err) {
     console.error(`Error in ${route}:`, err);
-    return res.status(500).json({ error: "Transaction failed" });
+    return res
+      .status(err.statusCode || 500)
+      .json({ error: err.message || "Transaction failed" });
   }
+}
+
+async function ensureSufficientBankBalance(request, response, userId) {
+  const check = await verifyBankBalance(userId, request.body.amount);
+  if (!check.ok) {
+    response.status(400).json({ success: false, error: check.error });
+    return false;
+  }
+  return true;
 }
 
 async function addLumpsum(req, res) {
@@ -269,6 +338,7 @@ async function addLumpsum(req, res) {
     txType: "Lumpsum",
     txCategory: "Investment",
     assetType: req.body.assetType,
+    preValidate: ensureSufficientBankBalance,
   });
 }
 
@@ -280,6 +350,7 @@ async function addSip(req, res) {
     txType: "SIP",
     txCategory: "Investment",
     assetType: req.body.assetType,
+    preValidate: ensureSufficientBankBalance,
   });
 }
 
@@ -306,6 +377,13 @@ async function transferWithdraw(req, res) {
     txCategory,
     assetType: sourceType || assetType,
     preValidate: async (request, response, userId) => {
+      if (
+        request.body.transactionType === "Transfer" ||
+        request.body.transactionType === "MakeTransaction"
+      ) {
+        return ensureSufficientBankBalance(request, response, userId);
+      }
+
       if (request.body.transactionType !== "Redeem") return true;
 
       const { investmentId, amount } = request.body;
@@ -378,7 +456,7 @@ async function verifyOtpTransaction(req, res) {
   } catch (err) {
     console.error("OTP-verified transaction failed:", err);
     return res
-      .status(500)
+      .status(err.statusCode || 500)
       .json({ success: false, error: err.message || "Transaction failed." });
   }
 }
@@ -386,6 +464,8 @@ async function verifyOtpTransaction(req, res) {
 module.exports = {
   getInvestments,
   getSips,
+  updateSipStatus,
+  deleteSip,
   getActiveInvestments,
   addLumpsum,
   addSip,

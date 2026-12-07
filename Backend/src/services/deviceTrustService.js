@@ -4,7 +4,8 @@ const DEVICE_COOKIE_NAME = "deviceId";
 const MAX_TRUSTED_DEVICES = 10;
 
 function getDeviceCookieOptions() {
-  const isProduction = process.env.NODE_ENV === "production";
+  const isProduction =
+    process.env.NODE_ENV === "production" || process.env.RENDER === "true";
   return {
     httpOnly: true,
     secure: isProduction,

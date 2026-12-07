@@ -23,6 +23,11 @@ const transactionSchema = new mongoose.Schema(
       trim: true,
     },
 
+    description: {
+      type: String,
+      trim: true,
+    },
+
     fundName: {
       type: String,
       trim: true,

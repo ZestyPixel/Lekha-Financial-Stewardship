@@ -5,6 +5,8 @@ const profileSchema = new mongoose.Schema(
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
+      required: true,
+      unique: true,
     },
     age: {
       type: Number,
@@ -40,13 +42,16 @@ const profileSchema = new mongoose.Schema(
       type: Number,
     },
     number: {
-      type: Number,
+      type: String,
+      trim: true,
     },
     emergencyEmail: {
       type: String,
+      trim: true,
     },
     emergencyNumber: {
-      type: Number,
+      type: String,
+      trim: true,
     },
   },
   { timestamps: true },

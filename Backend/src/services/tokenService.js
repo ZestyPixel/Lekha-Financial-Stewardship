@@ -22,7 +22,8 @@ function sendAccessToken(res, { accessToken, email, name, userId }) {
 }
 
 function getRefreshCookieOptions() {
-  const isProduction = process.env.NODE_ENV === "production";
+  const isProduction =
+    process.env.NODE_ENV === "production" || process.env.RENDER === "true";
   return {
     httpOnly: true,
     secure: isProduction,

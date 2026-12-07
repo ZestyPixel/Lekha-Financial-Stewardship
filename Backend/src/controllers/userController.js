@@ -11,6 +11,7 @@ const {
   getDuressTransactions,
   isDuressSession,
 } = require("../services/duressService");
+const { calculateAndSaveScore } = require("../services/scoreService");
 
 async function getUserData(req, res) {
   try {
@@ -63,6 +64,9 @@ async function getUserData(req, res) {
 async function setProfile(req, res) {
   try {
     const userId = req.userId;
+    if (await isDuressSession(userId)) {
+      return res.json({ success: true });
+    }
     const {
       age,
       riskProfile,
@@ -81,39 +85,55 @@ async function setProfile(req, res) {
       duressPin,
     } = req.body;
 
+    const profileUpdate = {
+      monthlyIncome,
+      bills,
+      food,
+      health,
+      lifestyle,
+      misc,
+      obligations,
+      savings,
+      transport,
+    };
+
+    if (age !== undefined) profileUpdate.age = age;
+    if (riskProfile !== undefined) profileUpdate.riskProfile = riskProfile;
+    if (emergencyNumber !== undefined)
+      profileUpdate.emergencyNumber = emergencyNumber;
+    if (emergencyEmail !== undefined)
+      profileUpdate.emergencyEmail = emergencyEmail;
+    if (number !== undefined) profileUpdate.number = number;
+
     await Profile.findOneAndUpdate(
       { userId },
-      {
-        age,
-        riskProfile,
-        monthlyIncome,
-        bills,
-        food,
-        health,
-        lifestyle,
-        misc,
-        obligations,
-        savings,
-        transport,
-        emergencyNumber,
-        emergencyEmail,
-        number,
-      },
+      { $set: profileUpdate },
       { upsert: true, new: true },
     );
 
     if (duressPin) {
       const user = await User.findById(userId);
       if (user) {
+        const matchesPassword = await user.comparePassword(duressPin);
+        if (matchesPassword) {
+          return res.status(400).json({
+            success: false,
+            error: "Duress PIN cannot be the same as your account password.",
+          });
+        }
         user.duressPin = String(duressPin);
         await user.save();
       }
     }
 
+    await calculateAndSaveScore(userId);
+
     return res.json({ success: true });
   } catch (error) {
     console.error("Error in /setprofile:", error);
-    return res.status(500).json({ success: false, error: "Failed to save profile" });
+    return res
+      .status(500)
+      .json({ success: false, error: "Failed to save profile" });
   }
 }
 
