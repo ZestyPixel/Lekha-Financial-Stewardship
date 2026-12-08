@@ -62,7 +62,10 @@ export default function ChatBot() {
         }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data?.finalData) {
+        throw new Error(data?.error || "Chatbot service is unavailable.");
+      }
       const botMessage = { role: "model", text: data.finalData };
 
       setChatHistory((prev) => [...prev, botMessage]);
@@ -72,7 +75,7 @@ export default function ChatBot() {
         ...prev,
         {
           role: "model",
-          text: "⚠️ Error connecting to server.",
+          text: `⚠️ ${error.message || "Error connecting to server."}`,
         },
       ]);
     } finally {

@@ -3,7 +3,7 @@ import "./NavBar.css";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-export default function Navbar({ onToggleSidebar }) {
+export default function Navbar({ onToggleSidebar, onCloseSidebar }) {
   const { logout } = useAuth();
   const { t, i18n } = useTranslation();
 
@@ -43,8 +43,8 @@ export default function Navbar({ onToggleSidebar }) {
           <option value="pn">ਪੰ</option>
           <option value="ur">اُ</option>
         </select>
-        <Link to={"/profile"}>
-          <button className="profile-button">
+        <Link to={"/profile"} onClick={onCloseSidebar}>
+          <button className="profile-button" type="button">
             <img
               className="profile-icon"
               src="/images/Fa-Team-Fontawesome-FontAwesome-Circle-User.svg"

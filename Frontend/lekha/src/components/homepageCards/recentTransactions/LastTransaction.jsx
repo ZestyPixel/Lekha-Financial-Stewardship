@@ -14,15 +14,23 @@ export default function LastTransaction({ data }) {
   const { t, i18n } = useTranslation("translation", { keyPrefix: "dashboard" });
 
   const locale = localeMap[i18n.language] || "en-IN";
-  const formattedTotal = new Intl.NumberFormat(locale).format(data?.amount);
+  const numericAmount = Number(data?.amount);
+  const hasTransaction = Boolean(data) && Number.isFinite(numericAmount);
+  const formattedTotal = hasTransaction
+    ? new Intl.NumberFormat(locale).format(numericAmount)
+    : null;
 
   return (
     <div className="Total-expenses-trans card-trans card">
       <div className="heading-trans">{t("lastTransaction")}</div>
-      <p className="Total-expense-amount-trans">
-        {t("type")} {data?.category ? t(data.category) : "—"} <br></br>
-        {t("amount")} ₹{formattedTotal}
-      </p>
+      {hasTransaction ? (
+        <p className="Total-expense-amount-trans">
+          {t("type")} {data?.category ? t(data.category) : "—"} <br />
+          {t("amount")} ₹{formattedTotal}
+        </p>
+      ) : (
+        <p className="Total-expense-amount-trans">No transactions yet</p>
+      )}
     </div>
   );
 }

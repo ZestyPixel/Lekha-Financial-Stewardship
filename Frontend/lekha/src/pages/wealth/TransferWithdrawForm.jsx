@@ -1,6 +1,7 @@
 import { useFormik } from "formik";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "../../context/useAuth";
+import { useFinance } from "../../context/useFinance";
 import Loading from "../../components/loading/Loading";
 import Success from "../../components/success/Success";
 import Failure from "../../components/failure/Failure";
@@ -10,16 +11,18 @@ import "./TransferWithdrawForm.css";
 
 function Result({ decision, reasons }) {
   if (decision === "ALLOW") {
-    return <Success message={`Transaction Successful`} />;
+    return <Success message="Transaction Successful" />;
   }
 
   if (decision === "WARN") {
-    return <Warning message={`Try again after 1 minute`} reasons={reasons} />;
+    return <Warning message="Try again after 1 minute" reasons={reasons} />;
   }
 
   if (decision === "BLOCK") {
-    return <Failure message={`Transaction blocked`} reasons={reasons} />;
+    return <Failure message="Transaction blocked" reasons={reasons} />;
   }
+
+  return null;
 }
 
 function BankAccountFields({ formik }) {
@@ -84,98 +87,55 @@ function BankAccountFields({ formik }) {
   );
 }
 
-function MutualFundFields({ formik }) {
-  return (
-    <div className="form-group">
-      <label htmlFor="destFundName" className="email-and-password">
-        Fund Name:
-      </label>
-      <input
-        id="destFundName"
-        name="destFundName"
-        className="email-bar"
-        type="text"
-        placeholder="e.g. Axis Bluechip Fund"
-        onChange={formik.handleChange}
-        onBlur={formik.handleBlur}
-        value={formik.values.destFundName}
-      />
-      {formik.touched.destFundName && formik.errors.destFundName && (
-        <div className="error">{formik.errors.destFundName}</div>
-      )}
-    </div>
-  );
-}
-
-function GoldFields({ formik }) {
-  return (
-    <>
-      <div className="form-group">
-        <label htmlFor="destGoldGrams" className="email-and-password">
-          Weight (grams):
-        </label>
-        <input
-          id="destGoldGrams"
-          name="destGoldGrams"
-          className="email-bar"
-          type="number"
-          placeholder="e.g. 5.5"
-          step="0.01"
-          onChange={formik.handleChange}
-          onBlur={formik.handleBlur}
-          value={formik.values.destGoldGrams}
-        />
-        {formik.touched.destGoldGrams && formik.errors.destGoldGrams && (
-          <div className="error">{formik.errors.destGoldGrams}</div>
-        )}
-      </div>
-      <div className="form-group">
-        <label htmlFor="destGoldPurity" className="email-and-password">
-          Purity:
-        </label>
-        <select
-          id="destGoldPurity"
-          name="destGoldPurity"
-          className="email-bar"
-          onChange={formik.handleChange}
-          onBlur={formik.handleBlur}
-          value={formik.values.destGoldPurity}
-        >
-          <option value="" disabled>
-            Select purity
-          </option>
-          <option value="24K">24K (99.9% Pure)</option>
-          <option value="22K">22K (91.6% Pure)</option>
-          <option value="18K">18K (75% Pure)</option>
-        </select>
-        {formik.touched.destGoldPurity && formik.errors.destGoldPurity && (
-          <div className="error">{formik.errors.destGoldPurity}</div>
-        )}
-      </div>
-    </>
-  );
-}
-
-function DestinationDetailFields({ destinationType, formik }) {
-  switch (destinationType) {
-    case "BankAccount":
-      return <BankAccountFields formik={formik} />;
-    case "MutualFund":
-      return <MutualFundFields formik={formik} />;
-    case "Gold":
-      return <GoldFields formik={formik} />;
-    default:
-      return null;
-  }
-}
-
 export default function TransferWithdraw() {
-  const [resultComponent, setResultComponent] = useState(null);
   const { requestWithAuth } = useAuth();
-  const [asked, setAsked] = useState(false);
-  const [answer, setAnswer] = useState("");
+  const { refreshFinanceData } = useFinance();
+
+  const [resultComponent, setResultComponent] = useState(null);
+  const [formError, setFormError] = useState("");
+  const [hisaabLoading, setHisaabLoading] = useState(false);
+  const [hisaabError, setHisaabError] = useState("");
+  const [answer, setAnswer] = useState(null);
   const [otpContext, setOtpContext] = useState(null);
   const [activeInvestments, setActiveInvestments] = useState([]);
+  const timerRef = useRef(null);
+
+  const scheduleResultReset = useCallback(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      setResultComponent(null);
+    }, 5000);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo({
+      top: 100,
+      behavior: "smooth",
+    });
+  }, []);
+
+  const loadActiveInvestments = useCallback(async () => {
+    try {
+      const res = await requestWithAuth("/active-investments");
+      if (!res.ok) return [];
+      const data = await res.json();
+      return Array.isArray(data) ? data : [];
+    } catch (err) {
+      console.error("Failed to fetch investments", err);
+      return [];
+    }
+  }, [requestWithAuth]);
+
+  const fetchActiveInvestments = useCallback(async () => {
+    const list = await loadActiveInvestments();
+    setActiveInvestments(list);
+  }, [loadActiveInvestments]);
 
   const validate = (values) => {
     const errors = {};
@@ -184,7 +144,7 @@ export default function TransferWithdraw() {
       errors.transactionType = "Required";
     }
 
-    if (!values.amount || values.amount <= 0) {
+    if (!values.amount || Number(values.amount) <= 0) {
       errors.amount = "Enter a valid amount";
     }
 
@@ -196,29 +156,22 @@ export default function TransferWithdraw() {
       if (!values.destinationType) {
         errors.destinationType = "Required for transfers";
       }
-
-      if (values.destinationType === "BankAccount") {
-        if (!values.destAccountNumber) errors.destAccountNumber = "Required";
-        if (!values.destIfsc) errors.destIfsc = "Required";
-        if (!values.destBankName) errors.destBankName = "Required";
+      if (!values.destAccountNumber || !values.destAccountNumber.trim()) {
+        errors.destAccountNumber = "Required";
       }
-
-      if (values.destinationType === "MutualFund") {
-        if (!values.destFundName) errors.destFundName = "Required";
+      if (!values.destIfsc || !values.destIfsc.trim()) {
+        errors.destIfsc = "Required";
       }
-
-      if (values.destinationType === "Gold") {
-        if (!values.destGoldGrams || values.destGoldGrams <= 0)
-          errors.destGoldGrams = "Enter valid grams";
-        if (!values.destGoldPurity) errors.destGoldPurity = "Required";
+      if (!values.destBankName || !values.destBankName.trim()) {
+        errors.destBankName = "Required";
       }
     }
 
     if (values.transactionType === "MakeTransaction") {
-      if (!values.description) {
+      if (!values.description || !values.description.trim()) {
         errors.description = "Required";
-      } else if (values.description.length > 50) {
-        errors.description = "Must be 50 characters or less";
+      } else if (values.description.trim().length > 200) {
+        errors.description = "Must be 200 characters or less";
       }
 
       if (!values.category) {
@@ -230,51 +183,21 @@ export default function TransferWithdraw() {
       errors.transactionDate = "Required";
     }
 
+    if (!values.pin) {
+      errors.pin = "Required";
+    }
+
     return errors;
   };
-
-  useEffect(() => {
-    window.scrollTo({
-      top: 100,
-      behavior: "smooth",
-    });
-  }, []);
-
-  async function askHisaab() {
-    setAsked(true);
-    setAnswer("");
-    const { amount, assetType, reason, fundName, transactionType } =
-      formik.values;
-    let action;
-    if (transactionType == "Redeem") {
-      action = "redeem";
-    } else {
-      action = "transfer";
-    }
-    const query = {
-      action,
-      amount,
-      assetType,
-      reason,
-      fundName,
-    };
-
-    const response = await requestWithAuth("/askHisaab", {
-      method: "POST",
-      body: JSON.stringify({ query }),
-    });
-    const message = await response.json();
-    const advice = message.finalData;
-    setAnswer(advice);
-  }
 
   const formik = useFormik({
     initialValues: {
       transactionType: "",
       investmentId: "",
+      sourceType: "",
       amount: "",
       assetType: "",
-      destinationType: "",
+      destinationType: "BankAccount",
       destAccountNumber: "",
       destIfsc: "",
       destBankName: "",
@@ -286,7 +209,8 @@ export default function TransferWithdraw() {
       pin: "",
     },
     validate,
-    onSubmit: async (values, { setSubmitting }) => {
+    onSubmit: async (values, { resetForm, setSubmitting }) => {
+      setFormError("");
       try {
         const response = await requestWithAuth("/transferwithdraw", {
           method: "POST",
@@ -300,55 +224,112 @@ export default function TransferWithdraw() {
             message: result.message,
             reasons: result.security?.reasons ?? [],
           });
-          setSubmitting(false);
+          return;
+        }
+
+        if (response.ok && result.success) {
+          await Promise.all([
+            refreshFinanceData(),
+            values.transactionType === "Redeem"
+              ? fetchActiveInvestments()
+              : Promise.resolve(),
+          ]);
+          resetForm();
+          setAnswer(null);
+          setResultComponent(
+            <Result
+              decision={result.security?.decision || "ALLOW"}
+              reasons={result.security?.reasons || []}
+            />,
+          );
+          scheduleResultReset();
           return;
         }
 
         if (result.security) {
+          await refreshFinanceData();
           setResultComponent(
             <Result
               decision={result.security.decision}
               reasons={result.security.reasons}
-              riskScore={result.security.riskScore}
             />,
           );
-        } else if (!response.ok) {
-          alert(result.error || "Transaction failed");
+          scheduleResultReset();
+        } else {
+          setFormError(result.error || "Transaction failed");
         }
-
-        setTimeout(() => {
-          setResultComponent(null); // Reset to show form again
-        }, 5000); // Show result for 5 seconds
       } catch (error) {
         console.error("Transaction failed:", error);
-        alert("Transaction failed");
+        setFormError("Transaction failed. Please try again.");
+      } finally {
+        setSubmitting(false);
       }
-
-      setSubmitting(false);
     },
   });
 
   useEffect(() => {
-    if (formik.values.transactionType === "Redeem") {
-      async function fetchActiveInvestments() {
-        try {
-          const res = await requestWithAuth("/active-investments");
-          const data = await res.json();
-          setActiveInvestments(data);
-        } catch (err) {
-          console.error("Failed to fetch investments", err);
-        }
+    if (formik.values.transactionType !== "Redeem") return undefined;
+    let cancelled = false;
+    loadActiveInvestments().then((list) => {
+      if (!cancelled) {
+        setActiveInvestments(list);
       }
-      fetchActiveInvestments();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [formik.values.transactionType, loadActiveInvestments]);
+
+  async function askHisaab() {
+    const { amount, assetType, reason, fundName, transactionType } =
+      formik.values;
+    if (!amount || Number(amount) <= 0 || !transactionType) {
+      setHisaabError(
+        "Please select a transaction type and enter a valid amount first.",
+      );
+      return;
     }
-  }, [formik.values.transactionType]);
+
+    setHisaabLoading(true);
+    setHisaabError("");
+    setAnswer(null);
+
+    try {
+      const action = transactionType === "Redeem" ? "redeem" : "transfer";
+      const response = await requestWithAuth("/askHisaab", {
+        method: "POST",
+        body: JSON.stringify({
+          query: {
+            action,
+            amount: Number(amount),
+            assetType,
+            reason,
+            fundName,
+          },
+        }),
+      });
+      const message = await response.json();
+      if (!response.ok || !message?.finalData) {
+        throw new Error(
+          message?.error || "Hisaab advisor is currently unavailable.",
+        );
+      }
+      setAnswer(message.finalData);
+    } catch (error) {
+      console.error("Ask Hisaab failed:", error);
+      setHisaabError(
+        error.message || "Could not reach Hisaab advisor. Try again shortly.",
+      );
+    } finally {
+      setHisaabLoading(false);
+    }
+  }
 
   const isTransfer = formik.values.transactionType === "Transfer";
   const isRedeem = formik.values.transactionType === "Redeem";
   const isMakeTransaction = formik.values.transactionType === "MakeTransaction";
 
   if (formik.isSubmitting) {
-    // Show loading while waiting for response
     return <Loading />;
   }
 
@@ -357,34 +338,38 @@ export default function TransferWithdraw() {
       <TransactionOtpVerify
         message={otpContext.message}
         reasons={otpContext.reasons}
-        onVerified={(data) => {
+        onVerified={async (data) => {
           setOtpContext(null);
-          if (data.security) {
+          await Promise.all([refreshFinanceData(), fetchActiveInvestments()]);
+          formik.resetForm();
+          if (data?.security) {
             setResultComponent(
               <Result
                 decision={data.security.decision}
                 reasons={data.security.reasons}
-                riskScore={data.security.riskScore}
               />,
             );
           } else {
             setResultComponent(<Success message="Transaction Successful" />);
           }
-          setTimeout(() => setResultComponent(null), 5000);
+          scheduleResultReset();
         }}
         onCancel={() => setOtpContext(null)}
       />
     );
   }
 
-  if (resultComponent) return resultComponent; //We render it. This will get rendered and the form will not cause a react component can only return one thing
-  // at a time so when this is truthy, the code will never reach the form's return below.
+  if (resultComponent) return resultComponent;
 
   return (
     <div className="form-container">
       <div className="box">
         <div className="login-title">Transfer / Withdraw</div>
         <form className="login-box" onSubmit={formik.handleSubmit}>
+          {formError && (
+            <div className="form-banner form-banner-error">{formError}</div>
+          )}
+
           <div className="form-group">
             <label htmlFor="transactionType" className="email-and-password">
               Transaction Type:
@@ -393,7 +378,15 @@ export default function TransferWithdraw() {
               id="transactionType"
               name="transactionType"
               className="email-bar"
-              onChange={formik.handleChange}
+              onChange={(e) => {
+                formik.handleChange(e);
+                setFormError("");
+                setAnswer(null);
+                if (e.target.value === "Transfer") {
+                  formik.setFieldValue("destinationType", "BankAccount");
+                  formik.setFieldValue("fundName", "");
+                }
+              }}
               onBlur={formik.handleBlur}
               value={formik.values.transactionType}
             >
@@ -495,9 +488,6 @@ export default function TransferWithdraw() {
                   onBlur={formik.handleBlur}
                   value={formik.values.destinationType}
                 >
-                  <option value="" disabled>
-                    Where is the money going to?
-                  </option>
                   <option value="BankAccount">Bank Account</option>
                 </select>
                 {formik.touched.destinationType &&
@@ -506,32 +496,10 @@ export default function TransferWithdraw() {
                   )}
               </div>
 
-              <DestinationDetailFields
-                destinationType={formik.values.destinationType}
-                formik={formik}
-              />
-            </>
-          )}
-
-          {!isMakeTransaction && (
-            <div className="form-group">
-              <label htmlFor="fundName" className="email-and-password">
-                Asset Name:
-              </label>
-              <input
-                id="fundName"
-                name="fundName"
-                className="email-bar"
-                type="text"
-                placeholder="Enter fund name"
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                value={formik.values.fundName}
-              />
-              {formik.touched.fundName && formik.errors.fundName && (
-                <div className="error">{formik.errors.fundName}</div>
+              {formik.values.destinationType === "BankAccount" && (
+                <BankAccountFields formik={formik} />
               )}
-            </div>
+            </>
           )}
 
           {isMakeTransaction && (
@@ -586,7 +554,7 @@ export default function TransferWithdraw() {
             </>
           )}
 
-          {!isMakeTransaction && (
+          {(isTransfer || isRedeem) && (
             <div className="form-group">
               <label htmlFor="reason" className="email-and-password">
                 Reason:
@@ -627,7 +595,7 @@ export default function TransferWithdraw() {
 
           <div className="form-group">
             <label htmlFor="pin" className="email-and-password">
-              Pin:
+              Account Password / PIN:
             </label>
             <input
               id="pin"
@@ -654,23 +622,38 @@ export default function TransferWithdraw() {
                     : "Submit"}
             </button>
             {isRedeem && (
-              <button className="ask-hisaab" type="button" onClick={askHisaab}>
-                {" "}
-                Ask Hisaab before transaction !{" "}
+              <button
+                className="ask-hisaab"
+                type="button"
+                onClick={askHisaab}
+                disabled={hisaabLoading}
+              >
+                {hisaabLoading
+                  ? "Reviewing..."
+                  : "Ask Hisaab before transaction !"}
               </button>
             )}
           </div>
         </form>
       </div>
 
-      {asked && !answer && (
+      {hisaabLoading && (
         <div className="hisaab-loader">
           <p>Hisaab is reviewing your transaction</p>
           <div className="hisaab-line"></div>
         </div>
       )}
 
-      {asked && answer && (
+      {hisaabError && (
+        <div
+          className="form-banner form-banner-error"
+          style={{ maxWidth: "600px", margin: "16px auto" }}
+        >
+          {hisaabError}
+        </div>
+      )}
+
+      {!hisaabLoading && answer && (
         <div className="text">
           <p>
             <strong>Decision:</strong> {answer.decision}

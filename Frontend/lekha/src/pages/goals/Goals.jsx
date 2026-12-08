@@ -1,29 +1,60 @@
 import "./Goals.css";
+import { useState, useEffect } from "react";
 import { useFormik } from "formik";
-import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
-import { useEffect } from "react";
+import { useFinance } from "../../context/useFinance";
 import GoalCard from "../../components/goalCard/GoalCard";
 
+function toDateInputValue(raw) {
+  if (!raw) return "";
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toISOString().slice(0, 10);
+}
+
 export default function SetGoal() {
+  const { requestWithAuth } = useAuth();
+  const { goals, refreshFinanceData } = useFinance();
+
+  const [editingGoal, setEditingGoal] = useState(null);
+  const [busyId, setBusyId] = useState(null);
+  const [banner, setBanner] = useState(null);
+
+  useEffect(() => {
+    window.scroll({
+      top: 0,
+      behavior: "smooth",
+    });
+  }, []);
+
   const validate = (values) => {
     const errors = {};
 
-    if (!values.goalName) {
+    if (!values.goalName || !values.goalName.trim()) {
       errors.goalName = "Required";
-    } else if (values.goalName.length > 50) {
-      errors.goalName = "Must be 50 characters or less";
+    } else if (values.goalName.trim().length > 100) {
+      errors.goalName = "Must be 100 characters or less";
     }
 
-    if (!values.targetAmount) {
+    const target = Number(values.targetAmount);
+    if (
+      values.targetAmount === "" ||
+      values.targetAmount === null ||
+      !Number.isFinite(target)
+    ) {
       errors.targetAmount = "Required";
-    } else if (values.targetAmount <= 0) {
+    } else if (target <= 0) {
       errors.targetAmount = "Amount must be greater than 0";
     }
 
-    if (values.currentProgress === "" || values.currentProgress === null) {
+    const progress = Number(values.currentProgress);
+    if (
+      values.currentProgress === "" ||
+      values.currentProgress === null ||
+      !Number.isFinite(progress)
+    ) {
       errors.currentProgress = "Required";
-    } else if (values.currentProgress < 0) {
+    } else if (progress < 0) {
       errors.currentProgress = "Cannot be negative";
     }
 
@@ -38,65 +69,146 @@ export default function SetGoal() {
     return errors;
   };
 
-  useEffect(() => {
-    window.scroll({
-      top: "0",
-      behavior: "smooth",
-    });
-  }, []);
-  const navigate = useNavigate();
-  const { requestWithAuth } = useAuth();
-  const protectedData = JSON.parse(localStorage.getItem("protectedData"));
-
   const formik = useFormik({
+    enableReinitialize: true,
     initialValues: {
-      goalName: "",
-      targetAmount: "",
-      currentProgress: 0,
-      targetDate: "",
-      priority: "Medium",
+      goalName: editingGoal?.goalName ?? "",
+      targetAmount: editingGoal?.targetAmount ?? "",
+      currentProgress: editingGoal?.currentProgress ?? 0,
+      targetDate: toDateInputValue(editingGoal?.targetDate),
+      priority: editingGoal?.priority ?? "Medium",
     },
     validate,
-    onSubmit: async (values) => {
+    onSubmit: async (values, { resetForm, setSubmitting }) => {
+      setBanner(null);
       try {
-        const response = await requestWithAuth("/addgoal", {
-          method: "POST",
-          body: JSON.stringify(values),
-        });
+        const payload = {
+          goalName: values.goalName.trim(),
+          targetAmount: Number(values.targetAmount),
+          currentProgress: Number(values.currentProgress),
+          targetDate: values.targetDate,
+          priority: values.priority,
+        };
 
+        const url = editingGoal ? `/goals/${editingGoal._id}` : "/addgoal";
+        const method = editingGoal ? "PUT" : "POST";
+
+        const response = await requestWithAuth(url, {
+          method,
+          body: JSON.stringify(payload),
+        });
         const result = await response.json();
 
-        if (result.success) {
-          navigate("/homepage");
+        if (response.ok && result.success) {
+          await refreshFinanceData();
+          setEditingGoal(null);
+          resetForm();
+          setBanner({
+            type: "success",
+            text: editingGoal
+              ? "Goal updated successfully."
+              : "Goal added successfully.",
+          });
         } else {
-          alert(result.error);
+          setBanner({
+            type: "error",
+            text: result.error || "Failed to save goal.",
+          });
         }
       } catch (error) {
-        console.error("Add Goal failed:", error);
-        alert("Add Goal failed");
+        console.error("Save Goal failed:", error);
+        setBanner({ type: "error", text: "Failed to save goal." });
+      } finally {
+        setSubmitting(false);
       }
     },
   });
 
+  async function handleDelete(id) {
+    if (!id) return;
+    setBusyId(id);
+    setBanner(null);
+    try {
+      const response = await requestWithAuth(`/goals/${id}`, {
+        method: "DELETE",
+      });
+      const result = await response.json();
+      if (response.ok && result.success) {
+        if (editingGoal?._id === id) {
+          setEditingGoal(null);
+        }
+        await refreshFinanceData();
+        setBanner({ type: "success", text: "Goal deleted." });
+      } else {
+        setBanner({
+          type: "error",
+          text: result.error || "Failed to delete goal.",
+        });
+      }
+    } catch (error) {
+      console.error("Delete Goal failed:", error);
+      setBanner({ type: "error", text: "Failed to delete goal." });
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   return (
     <div>
       <div className="card-container">
-        {protectedData.goal.map((point) => (
-          <GoalCard
-            key={point._id}
-            Goal={point.goalName}
-            Target={point.targetAmount}
-            Date={new Date(point.targetDate).toLocaleDateString()}
-            Progress={Math.round(
-              (point.currentProgress / point.targetAmount) * 100,
-            )}
-            Priority={point.priority}
-          />
-        ))}
+        {goals.length === 0 ? (
+          <p style={{ opacity: 0.75, padding: "1rem" }}>
+            No financial goals set yet. Create your first goal below.
+          </p>
+        ) : (
+          goals.map((point) => {
+            const target = Number(point.targetAmount) || 0;
+            const saved = Number(point.currentProgress) || 0;
+            const pct =
+              target > 0 ? Math.min(100, Math.round((saved / target) * 100)) : 0;
+            return (
+              <GoalCard
+                key={point._id}
+                id={point._id}
+                Goal={point.goalName}
+                Target={target}
+                Saved={saved}
+                Date={
+                  point.targetDate
+                    ? new Date(point.targetDate).toLocaleDateString("en-IN")
+                    : "—"
+                }
+                Progress={pct}
+                Priority={point.priority}
+                busy={busyId === point._id}
+                onEdit={() => {
+                  setBanner(null);
+                  setEditingGoal(point);
+                }}
+                onDelete={() => handleDelete(point._id)}
+              />
+            );
+          })
+        )}
       </div>
+
       <div className="box">
-        <div className="login-title">Set Financial Goal</div>
+        <div className="login-title">
+          {editingGoal ? "Update Financial Goal" : "Set Financial Goal"}
+        </div>
         <form className="login-box" onSubmit={formik.handleSubmit}>
+          {banner && (
+            <div
+              className={`form-banner ${
+                banner.type === "error"
+                  ? "form-banner-error"
+                  : "form-banner-success"
+              }`}
+            >
+              {banner.text}
+            </div>
+          )}
+
           <div className="form-group">
             <label htmlFor="goalName" className="email-and-password">
               Goal Name:
@@ -193,9 +305,30 @@ export default function SetGoal() {
             ) : null}
           </div>
 
-          <button type="submit" className="sign-up">
-            Set Goal
+          <button
+            type="submit"
+            className="sign-up"
+            disabled={formik.isSubmitting}
+          >
+            {formik.isSubmitting
+              ? "Saving..."
+              : editingGoal
+                ? "Save Goal Changes"
+                : "Set Goal"}
           </button>
+
+          {editingGoal && (
+            <button
+              type="button"
+              className="form-secondary-btn"
+              onClick={() => {
+                setEditingGoal(null);
+                setBanner(null);
+              }}
+            >
+              Cancel Edit
+            </button>
+          )}
         </form>
       </div>
     </div>

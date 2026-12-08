@@ -1,6 +1,7 @@
 import { useFormik } from "formik";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "../../context/useAuth";
+import { useFinance } from "../../context/useFinance";
 import Loading from "../../components/loading/Loading";
 import Success from "../../components/success/Success";
 import Failure from "../../components/failure/Failure";
@@ -26,16 +27,131 @@ function Result({ decision, reasons }) {
 
 export default function SIPInvestment() {
   const { requestWithAuth } = useAuth();
+  const { refreshFinanceData } = useFinance();
+
   const [resultComponent, setResultComponent] = useState(null);
-  const [asked, setAsked] = useState(false);
-  const [answer, setAnswer] = useState("");
+  const [formError, setFormError] = useState("");
+  const [sipActionBanner, setSipActionBanner] = useState(null);
+  const [busySipId, setBusySipId] = useState(null);
+  const [hisaabLoading, setHisaabLoading] = useState(false);
+  const [hisaabError, setHisaabError] = useState("");
+  const [answer, setAnswer] = useState(null);
   const [otpContext, setOtpContext] = useState(null);
   const [sips, setSips] = useState([]);
+  const timerRef = useRef(null);
+
+  const scheduleResultReset = useCallback(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      setResultComponent(null);
+    }, 5000);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo({
+      top: 100,
+      behavior: "smooth",
+    });
+  }, []);
+
+  const loadSips = useCallback(async () => {
+    try {
+      const res = await requestWithAuth("/sips");
+      if (!res.ok) return [];
+      const data = await res.json();
+      return Array.isArray(data) ? data : [];
+    } catch (err) {
+      console.error("Failed to fetch SIPs", err);
+      return [];
+    }
+  }, [requestWithAuth]);
+
+  const fetchSips = useCallback(async () => {
+    const list = await loadSips();
+    setSips(list);
+  }, [loadSips]);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadSips().then((list) => {
+      if (!cancelled) {
+        setSips(list);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [loadSips]);
+
+  async function handleSipStatusChange(id, status) {
+    if (!id) return;
+    setBusySipId(id);
+    setSipActionBanner(null);
+    try {
+      const res = await requestWithAuth(`/sips/${id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      });
+      const result = await res.json();
+      if (res.ok && result.success) {
+        await fetchSips();
+        setSipActionBanner({
+          type: "success",
+          text: `SIP status updated to ${status}.`,
+        });
+      } else {
+        setSipActionBanner({
+          type: "error",
+          text: result.error || "Failed to update SIP status.",
+        });
+      }
+    } catch (err) {
+      console.error("Update SIP status failed:", err);
+      setSipActionBanner({
+        type: "error",
+        text: "Failed to update SIP status.",
+      });
+    } finally {
+      setBusySipId(null);
+    }
+  }
+
+  async function handleDeleteSip(id) {
+    if (!id) return;
+    setBusySipId(id);
+    setSipActionBanner(null);
+    try {
+      const res = await requestWithAuth(`/sips/${id}`, {
+        method: "DELETE",
+      });
+      const result = await res.json();
+      if (res.ok && result.success) {
+        await fetchSips();
+        setSipActionBanner({ type: "success", text: "SIP deleted." });
+      } else {
+        setSipActionBanner({
+          type: "error",
+          text: result.error || "Failed to delete SIP.",
+        });
+      }
+    } catch (err) {
+      console.error("Delete SIP failed:", err);
+      setSipActionBanner({ type: "error", text: "Failed to delete SIP." });
+    } finally {
+      setBusySipId(null);
+    }
+  }
 
   const validate = (values) => {
     const errors = {};
 
-    if (!values.amount || values.amount <= 0) {
+    if (!values.amount || Number(values.amount) <= 0) {
       errors.amount = "Enter a valid monthly amount";
     }
 
@@ -43,10 +159,10 @@ export default function SIPInvestment() {
       errors.assetType = "Required";
     }
 
-    if (!values.fundName) {
+    if (!values.fundName || !values.fundName.trim()) {
       errors.fundName = "Required";
-    } else if (values.fundName.length > 100) {
-      errors.fundName = "Must be 100 characters or less";
+    } else if (values.fundName.trim().length > 150) {
+      errors.fundName = "Must be 150 characters or less";
     }
 
     if (!values.sipDate) {
@@ -60,50 +176,6 @@ export default function SIPInvestment() {
     return errors;
   };
 
-  useEffect(() => {
-    window.scrollTo({
-      top: 100,
-      behavior: "smooth",
-    });
-  }, []);
-
-  useEffect(() => {
-    async function fetchSips() {
-      try {
-        const res = await requestWithAuth("/sips");
-        const data = await res.json();
-        setSips(data);
-      } catch (err) {
-        console.error("Failed to fetch SIPs", err);
-      }
-    }
-    fetchSips();
-  }, []);
-
-  async function askHisaab() {
-    setAsked(true);
-    setAnswer("");
-    const { amount, assetType, fundName, reason } = formik.values;
-    const query = {
-      action: "start sip",
-      amount,
-      assetType,
-      fundName,
-      reason,
-    };
-    try {
-      const response = await requestWithAuth("/askHisaab", {
-        method: "POST",
-        body: JSON.stringify({ query }),
-      });
-      const message = await response.json();
-      const advice = message.finalData;
-      setAnswer(advice);
-    } catch (error) {
-      console.error("Ask Hisaab failed:", error);
-    }
-  }
-
   const formik = useFormik({
     initialValues: {
       transactionType: "sip",
@@ -115,7 +187,8 @@ export default function SIPInvestment() {
       pin: "",
     },
     validate,
-    onSubmit: async (values, { setSubmitting }) => {
+    onSubmit: async (values, { resetForm, setSubmitting }) => {
+      setFormError("");
       try {
         const response = await requestWithAuth("/addsip", {
           method: "POST",
@@ -129,32 +202,86 @@ export default function SIPInvestment() {
             message: result.message,
             reasons: result.security?.reasons ?? [],
           });
-          setSubmitting(false);
           return;
         }
 
-        if (result.security || response.ok) {
+        if (response.ok && result.success) {
+          await Promise.all([fetchSips(), refreshFinanceData()]);
+          resetForm();
+          setAnswer(null);
           setResultComponent(
             <Result
               decision={result.security?.decision || "ALLOW"}
               reasons={result.security?.reasons || []}
             />,
           );
-        } else {
-          alert(result.error || "SIP setup failed");
+          scheduleResultReset();
+          return;
         }
 
-        setTimeout(() => {
-          setResultComponent(null);
-        }, 5000);
+        if (result.security) {
+          await fetchSips();
+          setResultComponent(
+            <Result
+              decision={result.security.decision}
+              reasons={result.security.reasons}
+            />,
+          );
+          scheduleResultReset();
+        } else {
+          setFormError(result.error || "SIP setup failed");
+        }
       } catch (error) {
         console.error("SIP setup failed:", error);
-        alert("SIP setup failed");
+        setFormError("SIP setup failed. Please try again.");
+      } finally {
+        setSubmitting(false);
       }
-
-      setSubmitting(false);
     },
   });
+
+  async function askHisaab() {
+    const { amount, assetType, fundName, reason } = formik.values;
+    if (!amount || Number(amount) <= 0 || !assetType || !fundName.trim()) {
+      setHisaabError(
+        "Please fill in Monthly Amount, Asset Type, and Fund / Asset Name before asking Hisaab.",
+      );
+      return;
+    }
+
+    setHisaabLoading(true);
+    setHisaabError("");
+    setAnswer(null);
+
+    try {
+      const response = await requestWithAuth("/askHisaab", {
+        method: "POST",
+        body: JSON.stringify({
+          query: {
+            action: "start sip",
+            amount: Number(amount),
+            assetType,
+            fundName: fundName.trim(),
+            reason,
+          },
+        }),
+      });
+      const message = await response.json();
+      if (!response.ok || !message?.finalData) {
+        throw new Error(
+          message?.error || "Hisaab advisor is currently unavailable.",
+        );
+      }
+      setAnswer(message.finalData);
+    } catch (error) {
+      console.error("Ask Hisaab failed:", error);
+      setHisaabError(
+        error.message || "Could not reach Hisaab advisor. Try again shortly.",
+      );
+    } finally {
+      setHisaabLoading(false);
+    }
+  }
 
   if (formik.isSubmitting) {
     return <Loading />;
@@ -165,9 +292,11 @@ export default function SIPInvestment() {
       <TransactionOtpVerify
         message={otpContext.message}
         reasons={otpContext.reasons}
-        onVerified={(data) => {
+        onVerified={async (data) => {
           setOtpContext(null);
-          if (data.security) {
+          await Promise.all([fetchSips(), refreshFinanceData()]);
+          formik.resetForm();
+          if (data?.security) {
             setResultComponent(
               <Result
                 decision={data.security.decision}
@@ -177,7 +306,7 @@ export default function SIPInvestment() {
           } else {
             setResultComponent(<Success message="Transaction Successful" />);
           }
-          setTimeout(() => setResultComponent(null), 5000);
+          scheduleResultReset();
         }}
         onCancel={() => setOtpContext(null)}
       />
@@ -191,6 +320,10 @@ export default function SIPInvestment() {
       <div className="box">
         <div className="login-title">Setup SIP</div>
         <form className="login-box" onSubmit={formik.handleSubmit}>
+          {formError && (
+            <div className="form-banner form-banner-error">{formError}</div>
+          )}
+
           <div className="form-group">
             <label htmlFor="amount" className="email-and-password">
               Monthly SIP Amount (₹):
@@ -301,7 +434,7 @@ export default function SIPInvestment() {
 
           <div className="form-group">
             <label htmlFor="pin" className="email-and-password">
-              Pin:
+              Account Password / PIN:
             </label>
             <input
               id="pin"
@@ -321,21 +454,37 @@ export default function SIPInvestment() {
             <button type="submit" className="sign-in">
               Start SIP
             </button>
-            <button className="ask-hisaab" onClick={askHisaab} type="button">
-              Ask Hisaab before transaction !
+            <button
+              className="ask-hisaab"
+              onClick={askHisaab}
+              type="button"
+              disabled={hisaabLoading}
+            >
+              {hisaabLoading
+                ? "Reviewing..."
+                : "Ask Hisaab before transaction !"}
             </button>
           </div>
         </form>
       </div>
 
-      {asked && !answer && (
+      {hisaabLoading && (
         <div className="hisaab-loader">
           <p>Hisaab is reviewing your transaction</p>
           <div className="hisaab-line"></div>
         </div>
       )}
 
-      {asked && answer && (
+      {hisaabError && (
+        <div
+          className="form-banner form-banner-error"
+          style={{ maxWidth: "600px", margin: "16px auto" }}
+        >
+          {hisaabError}
+        </div>
+      )}
+
+      {!hisaabLoading && answer && (
         <div className="text">
           <p>
             <strong>Decision:</strong> {answer.decision}
@@ -359,7 +508,18 @@ export default function SIPInvestment() {
 
       {sips.length > 0 && (
         <div className="investments-list">
-          <h3>Your Active SIPs</h3>
+          <h3>Your SIPs</h3>
+          {sipActionBanner && (
+            <div
+              className={`form-banner ${
+                sipActionBanner.type === "error"
+                  ? "form-banner-error"
+                  : "form-banner-success"
+              }`}
+            >
+              {sipActionBanner.text}
+            </div>
+          )}
           <table className="investments-table">
             <thead>
               <tr>
@@ -369,38 +529,92 @@ export default function SIPInvestment() {
                 <th>SIP Date</th>
                 <th>Status</th>
                 <th>Started</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              {sips.map((sip) => (
-                <tr key={sip._id}>
-                  <td>{sip.fundName}</td>
-                  <td>{sip.assetType}</td>
-                  <td>₹{Number(sip.monthlyAmount).toLocaleString("en-IN")}</td>
-                  <td>
-                    {sip.sipDate}
-                    {sip.sipDate === 1
-                      ? "st"
-                      : sip.sipDate === 2
-                        ? "nd"
-                        : sip.sipDate === 3
-                          ? "rd"
-                          : "th"}
-                  </td>
-                  <td>
-                    <span
-                      className={`status-badge ${sip.status.toLowerCase()}`}
-                    >
-                      {sip.status}
-                    </span>
-                  </td>
-                  <td>
-                    {new Date(
-                      sip.startDate || sip.createdAt,
-                    ).toLocaleDateString("en-IN")}
-                  </td>
-                </tr>
-              ))}
+              {sips.map((sip) => {
+                const isBusy = busySipId === sip._id;
+                return (
+                  <tr key={sip._id}>
+                    <td>{sip.fundName}</td>
+                    <td>{sip.assetType}</td>
+                    <td>
+                      ₹{Number(sip.monthlyAmount).toLocaleString("en-IN")}
+                    </td>
+                    <td>
+                      {sip.sipDate}
+                      {sip.sipDate === 1
+                        ? "st"
+                        : sip.sipDate === 2
+                          ? "nd"
+                          : sip.sipDate === 3
+                            ? "rd"
+                            : "th"}
+                    </td>
+                    <td>
+                      <span
+                        className={`status-badge ${(sip.status || "active").toLowerCase()}`}
+                      >
+                        {sip.status}
+                      </span>
+                    </td>
+                    <td>
+                      {new Date(
+                        sip.startDate || sip.createdAt,
+                      ).toLocaleDateString("en-IN")}
+                    </td>
+                    <td>
+                      <div className="sip-action-group">
+                        {sip.status === "Active" && (
+                          <button
+                            type="button"
+                            className="sip-action-btn"
+                            disabled={isBusy}
+                            onClick={() =>
+                              handleSipStatusChange(sip._id, "Paused")
+                            }
+                          >
+                            Pause
+                          </button>
+                        )}
+                        {sip.status === "Paused" && (
+                          <button
+                            type="button"
+                            className="sip-action-btn"
+                            disabled={isBusy}
+                            onClick={() =>
+                              handleSipStatusChange(sip._id, "Active")
+                            }
+                          >
+                            Resume
+                          </button>
+                        )}
+                        {sip.status !== "Stopped" && (
+                          <button
+                            type="button"
+                            className="sip-action-btn"
+                            disabled={isBusy}
+                            onClick={() =>
+                              handleSipStatusChange(sip._id, "Stopped")
+                            }
+                          >
+                            Stop
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="sip-action-btn danger"
+                          disabled={isBusy}
+                          onClick={() => handleDeleteSip(sip._id)}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

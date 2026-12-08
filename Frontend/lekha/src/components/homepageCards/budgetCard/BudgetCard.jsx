@@ -1,6 +1,7 @@
 import "./BudgetCard.css";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { filterCurrentMonthExpenses } from "../../../utils/functions";
 
 const localeMap = {
   en: "en-IN",
@@ -25,31 +26,32 @@ export default function BudgetCard({ DataP, DataT }) {
       misc: 0,
     };
 
-    (DataT ?? []).forEach(({ category, amount }) => {
+    filterCurrentMonthExpenses(DataT).forEach(({ category, amount }) => {
+      const amt = Number(amount) || 0;
       switch (category) {
         case "Housing":
-          result.houUtil += amount;
+          result.houUtil += amt;
           break;
         case "Food":
-          result.foodDin += amount;
+          result.foodDin += amt;
           break;
         case "Transportation":
-          result.trans += amount;
+          result.trans += amt;
           break;
         case "Lifestyle":
-          result.lifeLeis += amount;
+          result.lifeLeis += amt;
           break;
         case "Health":
-          result.healthWell += amount;
+          result.healthWell += amt;
           break;
         case "Financial":
-          result.finObl += amount;
+          result.finObl += amt;
           break;
         case "Savings":
-          result.savInv += amount;
+          result.savInv += amt;
           break;
         case "Miscellaneous":
-          result.misc += amount;
+          result.misc += amt;
           break;
         default:
           break;

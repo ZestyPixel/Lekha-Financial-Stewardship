@@ -43,12 +43,13 @@ const CustomTooltip = ({ active, payload }) => {
   return null;
 };
 
-export default function PieChartCard({ Data }) {
+export default function PieChartCard({ Data = [] }) {
   const { t, i18n } = useTranslation("translation", { keyPrefix: "dashboard" });
 
-  const chartData = Data.map((item) => ({
+  const safeData = Array.isArray(Data) ? Data : [];
+  const chartData = safeData.map((item) => ({
     name: t(item.type),
-    value: item.currentValue,
+    value: Number(item.currentValue) || 0,
   }));
 
   const total = chartData.reduce((sum, d) => sum + d.value, 0);

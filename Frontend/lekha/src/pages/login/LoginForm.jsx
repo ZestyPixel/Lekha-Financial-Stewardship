@@ -5,21 +5,20 @@ import { useAuth } from "../../context/useAuth";
 import { useEffect, useState } from "react";
 
 export default function LoginForm() {
-
   const validate = (values) => {
     const errors = {};
     if (!values.email) {
       errors.email = "Required";
     } else if (
-      !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,4}$/i.test(values.email)
+      !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email.trim())
     ) {
       errors.email = "Invalid email address";
     }
 
     if (!values.password) {
       errors.password = "Required";
-    } else if (values.password.length > 20) {
-      errors.password = "Must be 20 characters or less";
+    } else if (values.password.length > 128) {
+      errors.password = "Must be 128 characters or less";
     }
 
     return errors;
@@ -27,13 +26,16 @@ export default function LoginForm() {
 
   useEffect(() => {
     window.scroll({
-      top: "40",
+      top: 40,
       behavior: "smooth",
     });
   }, []);
+
   const navigate = useNavigate();
   const { login, verifyLoginOtp } = useAuth();
 
+  const [showPassword, setShowPassword] = useState(false);
+  const [loginError, setLoginError] = useState("");
   const [otpEmail, setOtpEmail] = useState(null);
   const [otp, setOtp] = useState("");
   const [otpError, setOtpError] = useState("");
@@ -45,22 +47,23 @@ export default function LoginForm() {
       password: "",
     },
     validate,
-    onSubmit: async (values) => {
+    onSubmit: async (values, { setSubmitting }) => {
+      setLoginError("");
       try {
-        const result = await login(values.email, values.password);
+        const result = await login(values.email.trim(), values.password);
         if (result.otpRequired) {
           setOtpEmail(result.email);
           return;
         }
         if (result.success) {
-          console.log("Login successful");
           navigate("/homepage");
         } else {
-          alert(result.error);
+          setLoginError(result.error || "Login failed");
         }
-      } catch (err) {
-        console.log(err);
-        alert("Login failed");
+      } catch {
+        setLoginError("Login failed. Please try again.");
+      } finally {
+        setSubmitting(false);
       }
     },
   });
@@ -81,23 +84,13 @@ export default function LoginForm() {
     }
   }
 
-  function showPass() {
-    //Show pass function
-    const x = document.getElementById("password");
-    if (x.type === "password") {
-      x.type = "text";
-    } else {
-      x.type = "password";
-    }
-  }
-
   if (otpEmail) {
     return (
       <div className="box">
-        <div className="login-title">Verify It's You</div>
+        <div className="login-title">Verify It&apos;s You</div>
         <form className="login-box" onSubmit={handleVerifyOtp}>
           <p style={{ textAlign: "center", marginBottom: "1rem" }}>
-            We've emailed a code to <b>{otpEmail}</b>
+            We&apos;ve emailed a code to <b>{otpEmail}</b>
           </p>
           <div className="form-group">
             <label htmlFor="otp" className="email-and-password">
@@ -148,6 +141,10 @@ export default function LoginForm() {
     <div className="box">
       <div className="login-title">Login</div>
       <form className="login-box" onSubmit={formik.handleSubmit}>
+        {loginError && (
+          <div className="form-banner form-banner-error">{loginError}</div>
+        )}
+
         <div className="form-group">
           <label htmlFor="email" className="email-and-password">
             Email:
@@ -156,13 +153,13 @@ export default function LoginForm() {
             id="email"
             name="email"
             className="email-bar"
-            type="text"
+            type="email"
             placeholder="Enter email"
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
             value={formik.values.email}
           />
-          {formik.errors.email ? (
+          {formik.touched.email && formik.errors.email ? (
             <div className="error">{formik.errors.email}</div>
           ) : null}
         </div>
@@ -175,31 +172,41 @@ export default function LoginForm() {
             id="password"
             name="password"
             className="email-bar"
-            type="password"
+            type={showPassword ? "text" : "password"}
             placeholder="Enter password"
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
             value={formik.values.password}
           />
-          {formik.errors.password ? (
+          {formik.touched.password && formik.errors.password ? (
             <div className="error">{formik.errors.password}</div>
           ) : null}
         </div>
+
         <div className="show-password">
-          <input type="checkbox" id="show-pass" onClick={showPass} />
+          <input
+            type="checkbox"
+            id="show-pass"
+            checked={showPassword}
+            onChange={(e) => setShowPassword(e.target.checked)}
+          />
           <label htmlFor="show-pass"> Show Password</label>
         </div>
-        <button className="sign-in-in">SIGN IN</button>
+
+        <button
+          type="submit"
+          className="sign-in-in"
+          disabled={formik.isSubmitting}
+        >
+          {formik.isSubmitting ? "SIGNING IN..." : "SIGN IN"}
+        </button>
+
         <div className="forgot">
-          <p>
-            Forgot <span className="user-pass">Username / Password</span>?
-          </p>
-          <Link to="/">
-            {" "}
+          <Link to="/signUpForm">
             <p>
-              Don't have an account?{" "}
+              Don&apos;t have an account?{" "}
               <span className="sign-up-link">Sign Up</span>
-            </p>{" "}
+            </p>
           </Link>
         </div>
       </form>

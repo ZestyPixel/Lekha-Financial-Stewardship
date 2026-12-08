@@ -1,27 +1,40 @@
 import "./HealthScore.css";
+import { useFinance } from "../../context/useFinance";
+import Loading from "../../components/loading/Loading";
 
 export default function HealthScore() {
-  const raw = sessionStorage.getItem("score");
-  if (!raw) return null; // or a loading/empty state
+  const { scoreData, loading } = useFinance();
 
-  const data = JSON.parse(raw);
-  const reasons = data?.breakdown ?? [];
+  if (loading && !scoreData) {
+    return <Loading text="Calculating your financial health score..." />;
+  }
+
+  const reasons = Array.isArray(scoreData?.breakdown)
+    ? scoreData.breakdown
+    : [];
 
   return (
     <div className="division">
-      <ul>
-        {reasons.map((el, i) => {
-          let type = "";
-          if (el.startsWith("+")) type = "green";
-          else if (el.startsWith("~")) type = "orange";
-          else if (el.startsWith("-")) type = "red";
-          return (
-            <li key={i} className={`reason ${type}`}>
-              {el}
-            </li>
-          );
-        })}
-      </ul>
+      {reasons.length === 0 ? (
+        <p style={{ textAlign: "center", opacity: 0.75, padding: "2rem" }}>
+          Complete your profile, assets, or expenses to see your detailed health
+          score breakdown.
+        </p>
+      ) : (
+        <ul>
+          {reasons.map((el, i) => {
+            let type = "";
+            if (el.startsWith("+")) type = "green";
+            else if (el.startsWith("~")) type = "orange";
+            else if (el.startsWith("-")) type = "red";
+            return (
+              <li key={i} className={`reason ${type}`}>
+                {el}
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

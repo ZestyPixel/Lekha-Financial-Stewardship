@@ -1,6 +1,7 @@
 import { useFormik } from "formik";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "../../context/useAuth";
+import { useFinance } from "../../context/useFinance";
 import Loading from "../../components/loading/Loading";
 import Success from "../../components/success/Success";
 import Failure from "../../components/failure/Failure";
@@ -10,23 +11,86 @@ import "./LumpForm.css";
 
 function Result({ decision, reasons }) {
   if (decision === "ALLOW") {
-    return <Success message={`Transaction Successful`} />;
+    return <Success message="Transaction Successful" />;
   }
 
   if (decision === "WARN") {
-    return <Warning message={`Try again after 1 minute`} reasons={reasons} />;
+    return <Warning message="Try again after 1 minute" reasons={reasons} />;
   }
 
   if (decision === "BLOCK") {
-    return <Failure message={`Transaction Blocked`} reasons={reasons} />;
+    return <Failure message="Transaction Blocked" reasons={reasons} />;
   }
+
+  return null;
 }
 
 export default function LumpsumInvestment() {
+  const { requestWithAuth } = useAuth();
+  const { refreshFinanceData } = useFinance();
+
+  const [resultComponent, setResultComponent] = useState(null);
+  const [formError, setFormError] = useState("");
+  const [hisaabLoading, setHisaabLoading] = useState(false);
+  const [hisaabError, setHisaabError] = useState("");
+  const [answer, setAnswer] = useState(null);
+  const [otpContext, setOtpContext] = useState(null);
+  const [investments, setInvestments] = useState([]);
+  const timerRef = useRef(null);
+
+  const scheduleResultReset = useCallback(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      setResultComponent(null);
+    }, 5000);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo({
+      top: 120,
+      behavior: "smooth",
+    });
+  }, []);
+
+  const loadInvestments = useCallback(async () => {
+    try {
+      const res = await requestWithAuth("/investments");
+      if (!res.ok) return [];
+      const data = await res.json();
+      return Array.isArray(data) ? data : [];
+    } catch (err) {
+      console.error("Failed to fetch investments", err);
+      return [];
+    }
+  }, [requestWithAuth]);
+
+  const fetchInvestments = useCallback(async () => {
+    const list = await loadInvestments();
+    setInvestments(list);
+  }, [loadInvestments]);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadInvestments().then((list) => {
+      if (!cancelled) {
+        setInvestments(list);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [loadInvestments]);
+
   const validate = (values) => {
     const errors = {};
 
-    if (!values.amount || values.amount <= 0) {
+    if (!values.amount || Number(values.amount) <= 0) {
       errors.amount = "Enter a valid amount";
     }
 
@@ -34,10 +98,10 @@ export default function LumpsumInvestment() {
       errors.assetType = "Required";
     }
 
-    if (!values.fundName) {
+    if (!values.fundName || !values.fundName.trim()) {
       errors.fundName = "Required";
-    } else if (values.fundName.length > 100) {
-      errors.fundName = "Must be 100 characters or less";
+    } else if (values.fundName.trim().length > 150) {
+      errors.fundName = "Must be 150 characters or less";
     }
 
     if (!values.purchaseDate) {
@@ -51,54 +115,6 @@ export default function LumpsumInvestment() {
     return errors;
   };
 
-  const { requestWithAuth } = useAuth();
-  const [resultComponent, setResultComponent] = useState(null);
-  const [asked, setAsked] = useState(false);
-  const [answer, setAnswer] = useState("");
-  const [otpContext, setOtpContext] = useState(null);
-  const [investments, setInvestments] = useState([]);
-
-  useEffect(() => {
-    window.scrollTo({
-      top: 120,
-      behavior: "smooth",
-    });
-  }, []);
-
-  useEffect(() => {
-    async function fetchInvestments() {
-      try {
-        const res = await requestWithAuth("/investments");
-        const data = await res.json();
-        setInvestments(data);
-      } catch (err) {
-        console.error("Failed to fetch investments", err);
-      }
-    }
-    fetchInvestments();
-  }, []);
-
-  async function askHisaab() {
-    setAsked(true);
-    setAnswer("");
-    const { amount, assetType, fundName, reason } = formik.values;
-    const query = {
-      action: "lumpsum investment",
-      amount,
-      assetType,
-      fundName,
-      reason,
-    };
-    const response = await requestWithAuth("/askHisaab", {
-      method: "POST",
-      body: JSON.stringify({ query }),
-    });
-    const message = await response.json();
-    console.log(message);
-    const advice = message.finalData;
-    setAnswer(advice);
-  }
-
   const formik = useFormik({
     initialValues: {
       transactionType: "lumpsum",
@@ -110,10 +126,8 @@ export default function LumpsumInvestment() {
       reason: "",
     },
     validate,
-    onSubmit: async (values, { setSubmitting }) => {
-      //what setSubmitting does is it sets formik.isSubmitting to true,
-      // which we can use to conditionally render the loading component.
-      // We set it back to false when our operation is done.
+    onSubmit: async (values, { resetForm, setSubmitting }) => {
+      setFormError("");
       try {
         const response = await requestWithAuth("/addlumpsum", {
           method: "POST",
@@ -127,36 +141,88 @@ export default function LumpsumInvestment() {
             message: result.message,
             reasons: result.security?.reasons ?? [],
           });
-          setSubmitting(false);
+          return;
+        }
+
+        if (response.ok && result.success) {
+          await Promise.all([fetchInvestments(), refreshFinanceData()]);
+          resetForm();
+          setAnswer(null);
+          setResultComponent(
+            <Result
+              decision={result.security?.decision || "ALLOW"}
+              reasons={result.security?.reasons || []}
+            />,
+          );
+          scheduleResultReset();
           return;
         }
 
         if (result.security) {
+          await fetchInvestments();
           setResultComponent(
             <Result
               decision={result.security.decision}
               reasons={result.security.reasons}
-              riskScore={result.security.riskScore}
             />,
           );
-        } else if (!response.ok) {
-          alert(result.error || "Lumpsum investment failed");
+          scheduleResultReset();
+        } else {
+          setFormError(result.error || "Lumpsum investment failed");
         }
-
-        setTimeout(() => {
-          setResultComponent(null); // Reset to show form again
-        }, 5000); // Show result for 5 seconds
       } catch (error) {
         console.error("Lumpsum Investment failed:", error);
-        alert(error);
+        setFormError("Lumpsum investment failed. Please try again.");
+      } finally {
+        setSubmitting(false);
       }
-
-      setSubmitting(false);
     },
   });
 
+  async function askHisaab() {
+    const { amount, assetType, fundName, reason } = formik.values;
+    if (!amount || Number(amount) <= 0 || !assetType || !fundName.trim()) {
+      setHisaabError(
+        "Please fill in Amount, Asset Type, and Fund / Asset Name before asking Hisaab.",
+      );
+      return;
+    }
+
+    setHisaabLoading(true);
+    setHisaabError("");
+    setAnswer(null);
+
+    try {
+      const response = await requestWithAuth("/askHisaab", {
+        method: "POST",
+        body: JSON.stringify({
+          query: {
+            action: "lumpsum investment",
+            amount: Number(amount),
+            assetType,
+            fundName: fundName.trim(),
+            reason,
+          },
+        }),
+      });
+      const message = await response.json();
+      if (!response.ok || !message?.finalData) {
+        throw new Error(
+          message?.error || "Hisaab advisor is currently unavailable.",
+        );
+      }
+      setAnswer(message.finalData);
+    } catch (error) {
+      console.error("Ask Hisaab failed:", error);
+      setHisaabError(
+        error.message || "Could not reach Hisaab advisor. Try again shortly.",
+      );
+    } finally {
+      setHisaabLoading(false);
+    }
+  }
+
   if (formik.isSubmitting) {
-    // Show loading while waiting for response
     return <Loading />;
   }
 
@@ -165,37 +231,38 @@ export default function LumpsumInvestment() {
       <TransactionOtpVerify
         message={otpContext.message}
         reasons={otpContext.reasons}
-        onVerified={(data) => {
+        onVerified={async (data) => {
           setOtpContext(null);
-          // data is the replayed /addlumpsum response. It can still
-          // fail on its own terms even though the OTP was correct,
-          // so render its real decision rather than assuming success.
-          if (data.security) {
+          await Promise.all([fetchInvestments(), refreshFinanceData()]);
+          formik.resetForm();
+          if (data?.security) {
             setResultComponent(
               <Result
                 decision={data.security.decision}
                 reasons={data.security.reasons}
-                riskScore={data.security.riskScore}
               />,
             );
           } else {
             setResultComponent(<Success message="Transaction Successful" />);
           }
-          setTimeout(() => setResultComponent(null), 5000);
+          scheduleResultReset();
         }}
         onCancel={() => setOtpContext(null)}
       />
     );
   }
 
-  if (resultComponent) return resultComponent; //We render it. This will get rendered and the form will not cause a react component can only return one thing
-  // at a time so when this is truthy, the code will never reach the form's return below.
+  if (resultComponent) return resultComponent;
 
   return (
     <div className="form-container">
       <div className="box">
         <div className="login-title">Lumpsum Investment</div>
         <form className="login-box" onSubmit={formik.handleSubmit}>
+          {formError && (
+            <div className="form-banner form-banner-error">{formError}</div>
+          )}
+
           <div className="form-group">
             <label htmlFor="amount" className="email-and-password">
               Investment Amount (₹):
@@ -296,7 +363,7 @@ export default function LumpsumInvestment() {
 
           <div className="form-group">
             <label htmlFor="pin" className="email-and-password">
-              Pin:
+              Account Password / PIN:
             </label>
             <input
               id="pin"
@@ -316,23 +383,37 @@ export default function LumpsumInvestment() {
             <button type="submit" className="sign-in">
               Invest Lumpsum
             </button>
-            <button className="ask-hisaab" onClick={askHisaab} type="button">
-              {" "}
-              Ask Hisaab before transaction !{" "}
+            <button
+              className="ask-hisaab"
+              onClick={askHisaab}
+              type="button"
+              disabled={hisaabLoading}
+            >
+              {hisaabLoading
+                ? "Reviewing..."
+                : "Ask Hisaab before transaction !"}
             </button>
-            {/* Have to write type = 'button' otherwise it is treated as submit by default. */}
           </div>
         </form>
       </div>
 
-      {asked && !answer && (
+      {hisaabLoading && (
         <div className="hisaab-loader">
           <p>Hisaab is reviewing your transaction</p>
           <div className="hisaab-line"></div>
         </div>
       )}
 
-      {asked && answer && (
+      {hisaabError && (
+        <div
+          className="form-banner form-banner-error"
+          style={{ maxWidth: "600px", margin: "16px auto" }}
+        >
+          {hisaabError}
+        </div>
+      )}
+
+      {!hisaabLoading && answer && (
         <div className="text">
           <p>
             <strong>Decision:</strong> {answer.decision}
@@ -408,7 +489,7 @@ export default function LumpsumInvestment() {
                     </td>
                     <td>
                       <span
-                        className={`status-badge ${inv.status.toLowerCase()}`}
+                        className={`status-badge ${(inv.status || "active").toLowerCase()}`}
                       >
                         {inv.status}
                       </span>

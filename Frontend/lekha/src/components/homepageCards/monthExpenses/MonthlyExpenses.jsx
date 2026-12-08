@@ -1,5 +1,6 @@
 import "./MonthlyExpenses.css";
 import { useMemo } from "react";
+import { filterCurrentMonthExpenses } from "../../../utils/functions";
 import {
   PieChart,
   Pie,
@@ -47,8 +48,12 @@ const CustomTooltip = ({ active, payload }) => {
 export default function MonthlyExpenses({ Data = [] }) {
   const { t, i18n } = useTranslation("translation", { keyPrefix: "dashboard" });
 
+  const currentMonthExpenses = useMemo(
+    () => filterCurrentMonthExpenses(Data),
+    [Data],
+  );
+
   const expenses = useMemo(() => {
-    //So that you can cache the computed values and dont have to compute them everytime a refresh happens.
     const result = {
       houUtil: 0,
       foodDin: 0,
@@ -60,33 +65,33 @@ export default function MonthlyExpenses({ Data = [] }) {
       misc: 0,
     };
 
-    (Data ?? []).forEach((point) => {
-      //If Data does not exist, use [] otherwise use Data
+    currentMonthExpenses.forEach((point) => {
+      const amt = Number(point.amount) || 0;
       switch (point.category) {
         case "Housing":
-          result.houUtil += point.amount;
+          result.houUtil += amt;
           break;
         case "Food":
-          result.foodDin += point.amount;
+          result.foodDin += amt;
           break;
         case "Transportation":
-          result.trans += point.amount;
+          result.trans += amt;
           break;
         case "Lifestyle":
-          result.lifeLeis += point.amount;
+          result.lifeLeis += amt;
           break;
         case "Health":
-          result.healthWell += point.amount;
+          result.healthWell += amt;
           break;
         case "Financial":
-          result.finObl += point.amount;
+          result.finObl += amt;
           break;
         case "Savings":
         case "Investment":
-          result.savInv += point.amount;
+          result.savInv += amt;
           break;
         case "Miscellaneous":
-          result.misc += point.amount;
+          result.misc += amt;
           break;
         default:
           break;
@@ -94,9 +99,12 @@ export default function MonthlyExpenses({ Data = [] }) {
     });
 
     return result;
-  }, [Data]);
+  }, [currentMonthExpenses]);
 
-  const totalWorth = (Data ?? []).reduce((acc, el) => acc + el.amount, 0);
+  const totalWorth = currentMonthExpenses.reduce(
+    (acc, el) => acc + (Number(el.amount) || 0),
+    0,
+  );
 
   const locale = localeMap[i18n.language] || "en-IN";
   const formattedTotal = new Intl.NumberFormat(locale).format(totalWorth);

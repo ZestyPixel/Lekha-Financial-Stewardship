@@ -1,106 +1,248 @@
+import { useState, useEffect } from "react";
 import { useFormik } from "formik";
-import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
-import { useEffect } from "react";
+import { useFinance } from "../../context/useFinance";
 import DebtCard from "../../components/debtCard/DebtCard";
 import { useTranslation } from "react-i18next";
 
 export default function AddDebt() {
   const { t } = useTranslation("translation", { keyPrefix: "debt" });
+  const { requestWithAuth } = useAuth();
+  const { debts, refreshFinanceData } = useFinance();
+
+  const [editingDebt, setEditingDebt] = useState(null);
+  const [busyId, setBusyId] = useState(null);
+  const [banner, setBanner] = useState(null);
+
+  useEffect(() => {
+    window.scroll({
+      top: 0,
+      behavior: "smooth",
+    });
+  }, []);
 
   const validate = (values) => {
     const errors = {};
 
-    if (!values.debtName) {
+    if (!values.debtName || !values.debtName.trim()) {
       errors.debtName = "Required";
-    } else if (values.debtName.length > 50) {
-      errors.debtName = "Must be 50 characters or less";
+    } else if (values.debtName.trim().length > 100) {
+      errors.debtName = "Must be 100 characters or less";
     }
 
-    if (!values.totalAmount) {
+    const total = Number(values.totalAmount);
+    if (
+      values.totalAmount === "" ||
+      values.totalAmount === null ||
+      !Number.isFinite(total)
+    ) {
       errors.totalAmount = "Required";
-    } else if (values.totalAmount <= 0) {
+    } else if (total <= 0) {
       errors.totalAmount = "Amount must be greater than 0";
     }
 
-    if (values.remainingBalance === "" || values.remainingBalance === null) {
+    const remaining = Number(values.remainingBalance);
+    if (
+      values.remainingBalance === "" ||
+      values.remainingBalance === null ||
+      !Number.isFinite(remaining)
+    ) {
       errors.remainingBalance = "Required";
-    } else if (values.remainingBalance < 0) {
+    } else if (remaining < 0) {
       errors.remainingBalance = "Cannot be negative";
-    } else if (Number(values.remainingBalance) > Number(values.totalAmount)) {
+    } else if (Number.isFinite(total) && remaining > total) {
       errors.remainingBalance = "Cannot exceed total amount";
     }
 
-    if (!values.monthlyEMI) {
+    const emi = Number(values.monthlyEMI);
+    if (
+      values.monthlyEMI === "" ||
+      values.monthlyEMI === null ||
+      !Number.isFinite(emi)
+    ) {
       errors.monthlyEMI = "Required";
-    } else if (values.monthlyEMI <= 0) {
+    } else if (emi <= 0) {
       errors.monthlyEMI = "EMI must be greater than 0";
     }
 
     return errors;
   };
 
-  useEffect(() => {
-    window.scroll({
-      top: "0",
-      behavior: "smooth",
-    });
-  }, []);
-
-  const navigate = useNavigate();
-  const { requestWithAuth } = useAuth();
-  const protectedData = JSON.parse(localStorage.getItem("protectedData"));
-
   const formik = useFormik({
+    enableReinitialize: true,
     initialValues: {
-      debtName: "",
-      totalAmount: "",
-      remainingBalance: "",
-      monthlyEMI: "",
+      debtName: editingDebt?.debtName ?? "",
+      totalAmount: editingDebt?.totalAmount ?? "",
+      remainingBalance: editingDebt?.remainingBalance ?? "",
+      monthlyEMI: editingDebt?.monthlyEMI ?? "",
     },
     validate,
-    onSubmit: async (values) => {
+    onSubmit: async (values, { resetForm, setSubmitting }) => {
+      setBanner(null);
       try {
-        const response = await requestWithAuth("/adddebt", {
-          method: "POST",
-          body: JSON.stringify(values),
-        });
+        const payload = {
+          debtName: values.debtName.trim(),
+          totalAmount: Number(values.totalAmount),
+          remainingBalance: Number(values.remainingBalance),
+          monthlyEMI: Number(values.monthlyEMI),
+        };
 
+        const url = editingDebt ? `/debts/${editingDebt._id}` : "/adddebt";
+        const method = editingDebt ? "PUT" : "POST";
+
+        const response = await requestWithAuth(url, {
+          method,
+          body: JSON.stringify(payload),
+        });
         const result = await response.json();
 
-        if (result.success) {
-          navigate("/homepage");
+        if (response.ok && result.success) {
+          await refreshFinanceData();
+          setEditingDebt(null);
+          resetForm();
+          setBanner({
+            type: "success",
+            text: editingDebt
+              ? "Debt updated successfully."
+              : "Debt added successfully.",
+          });
         } else {
-          alert(result.error);
+          setBanner({
+            type: "error",
+            text: result.error || "Failed to save debt.",
+          });
         }
       } catch (error) {
-        console.error("Add Debt failed:", error);
-        alert("Add Debt failed");
+        console.error("Save Debt failed:", error);
+        setBanner({ type: "error", text: "Failed to save debt." });
+      } finally {
+        setSubmitting(false);
       }
     },
   });
 
+  async function handlePayEmi(debt) {
+    if (!debt?._id) return;
+    const paymentAmount = Math.min(
+      Number(debt.monthlyEMI) || 0,
+      Number(debt.remainingBalance) || 0,
+    );
+    if (paymentAmount <= 0) return;
+
+    setBusyId(debt._id);
+    setBanner(null);
+    try {
+      const response = await requestWithAuth(`/debts/${debt._id}`, {
+        method: "PUT",
+        body: JSON.stringify({ paymentAmount }),
+      });
+      const result = await response.json();
+      if (response.ok && result.success) {
+        await refreshFinanceData();
+        setBanner({
+          type: "success",
+          text: `Recorded EMI payment for ${debt.debtName}.`,
+        });
+      } else {
+        setBanner({
+          type: "error",
+          text: result.error || "Failed to record EMI payment.",
+        });
+      }
+    } catch (error) {
+      console.error("Pay EMI failed:", error);
+      setBanner({ type: "error", text: "Failed to record EMI payment." });
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleDelete(id) {
+    if (!id) return;
+    setBusyId(id);
+    setBanner(null);
+    try {
+      const response = await requestWithAuth(`/debts/${id}`, {
+        method: "DELETE",
+      });
+      const result = await response.json();
+      if (response.ok && result.success) {
+        if (editingDebt?._id === id) {
+          setEditingDebt(null);
+        }
+        await refreshFinanceData();
+        setBanner({ type: "success", text: "Debt deleted." });
+      } else {
+        setBanner({
+          type: "error",
+          text: result.error || "Failed to delete debt.",
+        });
+      }
+    } catch (error) {
+      console.error("Delete Debt failed:", error);
+      setBanner({ type: "error", text: "Failed to delete debt." });
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   return (
     <div>
       <div className="card-container">
-        {protectedData.debt.map((item) => (
-          <DebtCard
-            key={item._id}
-            Name={item.debtName}
-            Total={item.totalAmount}
-            Remaining={item.remainingBalance}
-            EMI={item.monthlyEMI}
-            Progress={Math.round(
-              ((item.totalAmount - item.remainingBalance) / item.totalAmount) *
-                100,
-            )}
-          />
-        ))}
+        {debts.length === 0 ? (
+          <p style={{ opacity: 0.75, padding: "1rem" }}>
+            No active debts recorded.
+          </p>
+        ) : (
+          debts.map((item) => {
+            const total = Number(item.totalAmount) || 0;
+            const remaining = Number(item.remainingBalance) || 0;
+            const progress =
+              total > 0
+                ? Math.max(
+                    0,
+                    Math.min(100, Math.round(((total - remaining) / total) * 100)),
+                  )
+                : 0;
+            return (
+              <DebtCard
+                key={item._id}
+                id={item._id}
+                Name={item.debtName}
+                Total={total}
+                Remaining={remaining}
+                EMI={item.monthlyEMI}
+                Progress={progress}
+                busy={busyId === item._id}
+                onPayEmi={() => handlePayEmi(item)}
+                onEdit={() => {
+                  setBanner(null);
+                  setEditingDebt(item);
+                }}
+                onDelete={() => handleDelete(item._id)}
+              />
+            );
+          })
+        )}
       </div>
 
       <div className="box">
-        <div className="login-title">{t("title")}</div>
+        <div className="login-title">
+          {editingDebt ? "Update Debt" : t("title")}
+        </div>
         <form className="login-box" onSubmit={formik.handleSubmit}>
+          {banner && (
+            <div
+              className={`form-banner ${
+                banner.type === "error"
+                  ? "form-banner-error"
+                  : "form-banner-success"
+              }`}
+            >
+              {banner.text}
+            </div>
+          )}
+
           <div className="form-group">
             <label htmlFor="debtName" className="email-and-password">
               {t("debtName")}
@@ -178,9 +320,30 @@ export default function AddDebt() {
             ) : null}
           </div>
 
-          <button type="submit" className="sign-up">
-            {t("submitButton")}
+          <button
+            type="submit"
+            className="sign-up"
+            disabled={formik.isSubmitting}
+          >
+            {formik.isSubmitting
+              ? "Saving..."
+              : editingDebt
+                ? "Save Debt Changes"
+                : t("submitButton")}
           </button>
+
+          {editingDebt && (
+            <button
+              type="button"
+              className="form-secondary-btn"
+              onClick={() => {
+                setEditingDebt(null);
+                setBanner(null);
+              }}
+            >
+              Cancel Edit
+            </button>
+          )}
         </form>
       </div>
     </div>

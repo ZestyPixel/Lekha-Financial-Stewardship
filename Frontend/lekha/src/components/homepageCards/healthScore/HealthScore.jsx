@@ -1,5 +1,6 @@
 import "./HealthScore.css";
 import { useTranslation } from "react-i18next";
+import { useFinance } from "../../../context/useFinance";
 
 const localeMap = {
   en: "en-IN",
@@ -8,22 +9,24 @@ const localeMap = {
   mr: "mr-IN",
 };
 
-export default function HealthScore() {
-  const getScoreConfig = (score) => {
-    if (score >= 80) return { label: t("excellent"), color: "#4ade80" };
-    if (score >= 60) return { label: t("good"), color: "#a3e635" };
-    if (score >= 40) return { label: t("fair"), color: "#fbbf24" };
-    if (score >= 20) return { label: t("poor"), color: "#fb923c" };
+export default function HealthScore({ scoreData: propScoreData }) {
+  const { t, i18n } = useTranslation("translation", { keyPrefix: "dashboard" });
+  const { scoreData: contextScoreData } = useFinance();
+
+  const resolvedScoreData = propScoreData ?? contextScoreData;
+  const rawScore = Number(resolvedScoreData?.score);
+  const score = Number.isFinite(rawScore)
+    ? Math.max(0, Math.min(100, rawScore))
+    : 0;
+
+  const getScoreConfig = (val) => {
+    if (val >= 80) return { label: t("excellent"), color: "#4ade80" };
+    if (val >= 60) return { label: t("good"), color: "#a3e635" };
+    if (val >= 40) return { label: t("fair"), color: "#fbbf24" };
+    if (val >= 20) return { label: t("poor"), color: "#fb923c" };
     return { label: "Critical", color: "#f87171" };
   };
 
-  const { t, i18n } = useTranslation("translation", { keyPrefix: "dashboard" });
-
-  const raw = sessionStorage.getItem("score");
-  if (!raw) return null; // or a loading/empty state
-  console.log("RAW SCORE STORAGE:", raw); // TEMP
-  const scoreFinal = JSON.parse(raw);
-  const score = scoreFinal?.score ?? 0;
   const { label, color } = getScoreConfig(score);
 
   const locale = localeMap[i18n.language] || "en-IN";
@@ -37,13 +40,13 @@ export default function HealthScore() {
 
       <div className="score-row">
         <span className="score-number" style={{ color }}>
-          {formattedScore}
+          {resolvedScoreData ? formattedScore : "—"}
         </span>
 
         <div className="score-info">
           <span className="score-max">/{formattedMax}</span>
           <span className="score-label" style={{ color }}>
-            {label}
+            {resolvedScoreData ? label : "Loading..."}
           </span>
         </div>
       </div>

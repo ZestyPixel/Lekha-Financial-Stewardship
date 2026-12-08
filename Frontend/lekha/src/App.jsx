@@ -11,6 +11,8 @@ import HomePage from "./pages/homepage/Homepage";
 import SignupForm from "./pages/signup/SignUpPage";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { AuthProvider } from "./context/AuthProvider";
+import { ThemeProvider } from "./context/ThemeProvider";
+import { FinanceProvider } from "./context/FinanceProvider";
 import RecentTransactions from "./pages/recenttransaction/LastTransaction";
 import NetWorth from "./pages/networth/NetWorth";
 import MonthlyExpenses from "./pages/monthlyexpenses/MonthlyExpenses";
@@ -188,47 +190,57 @@ function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const toggleSidebar = () => {
-    setSidebarOpen(!sidebarOpen);
+    setSidebarOpen((prev) => !prev);
+  };
+
+  const closeSidebar = () => {
+    setSidebarOpen(false);
   };
 
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <Routes>
-          {/* Public routes without layout */}
-          <Route path="/signUpForm" element={<SignupForm />} />
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/login" element={<LoginForm />} />
+      <ThemeProvider>
+        <AuthProvider>
+          <FinanceProvider>
+            <Routes>
+              {/* Public routes without layout */}
+              <Route path="/signUpForm" element={<SignupForm />} />
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/login" element={<LoginForm />} />
 
-          {/* Layout wrapper for all authenticated routes */}
-          <Route
-            path="/*"
-            element={
-              <div className="app">
-                <header className="app-header">
-                  <Navbar onToggleSidebar={toggleSidebar} />
-                </header>
+              {/* Layout wrapper for all authenticated routes */}
+              <Route
+                path="/*"
+                element={
+                  <div className="app">
+                    <header className="app-header">
+                      <Navbar
+                        onToggleSidebar={toggleSidebar}
+                        onCloseSidebar={closeSidebar}
+                      />
+                    </header>
 
-                <Hamburger isOpen={sidebarOpen} />
-                <ChatBot />
+                    <Hamburger isOpen={sidebarOpen} onClose={closeSidebar} />
+                    <ChatBot />
 
-                <main
-                  className={`app-main ${sidebarOpen ? "sidebar-open" : ""}`}
-                >
-                  <AnimatedRoutes />{" "}
-                  {/* This component contains all the routes that we want to animate between. */}
-                </main>
+                    <main
+                      className={`app-main ${sidebarOpen ? "sidebar-open" : ""}`}
+                    >
+                      <AnimatedRoutes />
+                    </main>
 
-                <footer
-                  className={`app-footer ${sidebarOpen ? "sidebar-open" : ""}`}
-                >
-                  <Footer />
-                </footer>
-              </div>
-            }
-          />
-        </Routes>
-      </AuthProvider>
+                    <footer
+                      className={`app-footer ${sidebarOpen ? "sidebar-open" : ""}`}
+                    >
+                      <Footer />
+                    </footer>
+                  </div>
+                }
+              />
+            </Routes>
+          </FinanceProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </BrowserRouter>
   );
 }

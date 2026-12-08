@@ -1,56 +1,91 @@
+import { useState, useEffect } from "react";
 import { useFormik } from "formik";
-import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
-import { useEffect } from "react";
+import { useFinance } from "../../context/useFinance";
+
+const REQUIRED_BUDGET_FIELDS = [
+  "monthlyIncome",
+  "bills",
+  "food",
+  "health",
+  "lifestyle",
+  "misc",
+  "obligations",
+  "savings",
+  "transport",
+];
+
+function isBlank(val) {
+  return val === "" || val === null || val === undefined;
+}
 
 export default function Profile() {
+  const { requestWithAuth } = useAuth();
+  const { profile, refreshFinanceData } = useFinance();
+  const [banner, setBanner] = useState(null);
+
+  useEffect(() => {
+    window.scroll({
+      top: 0,
+      behavior: "smooth",
+    });
+  }, []);
+
   const validate = (values) => {
     const errors = {};
 
-    if (!values.monthlyIncome) {
-      errors.monthlyIncome = "Required";
+    for (const field of REQUIRED_BUDGET_FIELDS) {
+      if (isBlank(values[field])) {
+        errors[field] = "Required";
+      } else {
+        const num = Number(values[field]);
+        if (!Number.isFinite(num) || num < 0) {
+          errors[field] = "Cannot be negative";
+        }
+      }
     }
-    if (!values.bills) errors.bills = "Required";
-    if (!values.food) errors.food = "Required";
-    if (!values.health) errors.health = "Required";
-    if (!values.lifestyle) errors.lifestyle = "Required";
-    if (!values.misc) errors.misc = "Required";
-    if (!values.obligations) errors.obligations = "Required";
-    if (!values.savings) errors.savings = "Required";
-    if (!values.transport) errors.transport = "Required";
+
+    if (!isBlank(values.age)) {
+      const ageNum = Number(values.age);
+      if (!Number.isFinite(ageNum) || ageNum < 0 || ageNum > 120) {
+        errors.age = "Enter a valid age";
+      }
+    }
+
+    if (
+      values.emergencyEmail &&
+      !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(
+        values.emergencyEmail.trim(),
+      )
+    ) {
+      errors.emergencyEmail = "Invalid email address";
+    }
 
     return errors;
   };
 
-  useEffect(() => {
-    window.scroll({
-      top: "110",
-      behavior: "smooth",
-    });
-  }, []);
-  const navigate = useNavigate();
-  const { requestWithAuth } = useAuth();
-
   const formik = useFormik({
+    enableReinitialize: true,
     initialValues: {
-      monthlyIncome: "",
-      age: "",
-      riskProfile: "",
-      bills: "",
-      food: "",
-      health: "",
-      lifestyle: "",
-      misc: "",
-      obligations: "",
-      savings: "",
-      transport: "",
-      number: "",
-      emergencyEmail: "",
-      emergencyNumber: "",
+      monthlyIncome: profile?.monthlyIncome ?? "",
+      age: profile?.age ?? "",
+      riskProfile: profile?.riskProfile ?? "",
+      bills: profile?.bills ?? "",
+      food: profile?.food ?? "",
+      health: profile?.health ?? "",
+      lifestyle: profile?.lifestyle ?? "",
+      misc: profile?.misc ?? "",
+      obligations: profile?.obligations ?? "",
+      savings: profile?.savings ?? "",
+      transport: profile?.transport ?? "",
+      number: profile?.number ?? "",
+      emergencyEmail: profile?.emergencyEmail ?? "",
+      emergencyNumber: profile?.emergencyNumber ?? "",
       duressPin: "",
     },
     validate,
-    onSubmit: async (values) => {
+    onSubmit: async (values, { setFieldValue, setSubmitting }) => {
+      setBanner(null);
       try {
         const response = await requestWithAuth("/setprofile", {
           method: "POST",
@@ -59,14 +94,24 @@ export default function Profile() {
 
         const result = await response.json();
 
-        if (result.success) {
-          navigate("/homepage");
+        if (response.ok && result.success) {
+          await refreshFinanceData();
+          setFieldValue("duressPin", "");
+          setBanner({
+            type: "success",
+            text: "Profile and monthly budget saved successfully.",
+          });
         } else {
-          alert(result.error);
+          setBanner({
+            type: "error",
+            text: result.error || "Failed to save profile.",
+          });
         }
       } catch (error) {
         console.error("Set Budget failed:", error);
-        alert("Set Budget failed");
+        setBanner({ type: "error", text: "Failed to save profile." });
+      } finally {
+        setSubmitting(false);
       }
     },
   });
@@ -74,42 +119,55 @@ export default function Profile() {
   return (
     <div>
       <div className="box">
-        <div className="login-title">Set Monthly Budget</div>
+        <div className="login-title">Profile & Monthly Budget</div>
         <form className="login-box" onSubmit={formik.handleSubmit}>
+          {banner && (
+            <div
+              className={`form-banner ${
+                banner.type === "error"
+                  ? "form-banner-error"
+                  : "form-banner-success"
+              }`}
+            >
+              {banner.text}
+            </div>
+          )}
+
           <div className="form-group">
             <label htmlFor="monthlyIncome" className="email-and-password">
-              Monthly Income:
+              Monthly Income (₹):
             </label>
             <input
               id="monthlyIncome"
               name="monthlyIncome"
               className="email-bar"
               type="number"
+              min="0"
               placeholder="Enter your monthly income"
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.monthlyIncome}
             />
-            {formik.errors.monthlyIncome && (
+            {formik.touched.monthlyIncome && formik.errors.monthlyIncome && (
               <div className="error">{formik.errors.monthlyIncome}</div>
             )}
           </div>
 
           <div className="form-group">
             <label htmlFor="number" className="email-and-password">
-              Number:
+              Phone Number:
             </label>
             <input
               id="number"
               name="number"
               className="email-bar"
-              type="number"
-              placeholder="Enter your number"
+              type="tel"
+              placeholder="Enter your phone number"
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.number}
             />
-            {formik.errors.number && (
+            {formik.touched.number && formik.errors.number && (
               <div className="error">{formik.errors.number}</div>
             )}
           </div>
@@ -128,7 +186,7 @@ export default function Profile() {
               onBlur={formik.handleBlur}
               value={formik.values.emergencyEmail}
             />
-            {formik.errors.emergencyEmail && (
+            {formik.touched.emergencyEmail && formik.errors.emergencyEmail && (
               <div className="error">{formik.errors.emergencyEmail}</div>
             )}
           </div>
@@ -141,15 +199,16 @@ export default function Profile() {
               id="emergencyNumber"
               name="emergencyNumber"
               className="email-bar"
-              type="number"
-              placeholder="Enter your emergencyNumber"
+              type="tel"
+              placeholder="Enter your emergency phone number"
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.emergencyNumber}
             />
-            {formik.errors.emergencyNumber && (
-              <div className="error">{formik.errors.emergencyNumber}</div>
-            )}
+            {formik.touched.emergencyNumber &&
+              formik.errors.emergencyNumber && (
+                <div className="error">{formik.errors.emergencyNumber}</div>
+              )}
           </div>
 
           <div className="form-group">
@@ -161,19 +220,20 @@ export default function Profile() {
               name="age"
               className="email-bar"
               type="number"
+              min="0"
               placeholder="Enter your age"
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.age}
             />
-            {formik.errors.age && (
+            {formik.touched.age && formik.errors.age && (
               <div className="error">{formik.errors.age}</div>
             )}
           </div>
 
           <div className="form-group">
             <label htmlFor="riskProfile" className="email-and-password">
-              Risk Profile:{" "}
+              Risk Profile:
             </label>
             <select
               id="riskProfile"
@@ -183,9 +243,7 @@ export default function Profile() {
               onBlur={formik.handleBlur}
               value={formik.values.riskProfile}
             >
-              <option value="" disabled>
-                Select asset type
-              </option>
+              <option value="">Select risk profile</option>
               <option value="Aggressive">Aggressive</option>
               <option value="Balanced">Balanced</option>
               <option value="Conservative">Conservative</option>
@@ -197,177 +255,191 @@ export default function Profile() {
 
           <div className="form-group">
             <label htmlFor="bills" className="email-and-password">
-              Bills Budget:
+              Bills Budget (₹):
             </label>
             <input
               id="bills"
               name="bills"
               className="email-bar"
               type="number"
-              placeholder="Enter budget for Bills"
+              min="0"
+              placeholder="Enter budget for Bills (0 allowed)"
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.bills}
             />
-            {formik.errors.bills && (
+            {formik.touched.bills && formik.errors.bills && (
               <div className="error">{formik.errors.bills}</div>
             )}
           </div>
 
           <div className="form-group">
             <label htmlFor="food" className="email-and-password">
-              Food Budget:
+              Food Budget (₹):
             </label>
             <input
               id="food"
               name="food"
               className="email-bar"
               type="number"
-              placeholder="Enter budget for Food"
+              min="0"
+              placeholder="Enter budget for Food (0 allowed)"
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.food}
             />
-            {formik.errors.food && (
+            {formik.touched.food && formik.errors.food && (
               <div className="error">{formik.errors.food}</div>
             )}
           </div>
 
           <div className="form-group">
             <label htmlFor="health" className="email-and-password">
-              Health Budget:
+              Health Budget (₹):
             </label>
             <input
               id="health"
               name="health"
               className="email-bar"
               type="number"
-              placeholder="Enter budget for Health"
+              min="0"
+              placeholder="Enter budget for Health (0 allowed)"
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.health}
             />
-            {formik.errors.health && (
+            {formik.touched.health && formik.errors.health && (
               <div className="error">{formik.errors.health}</div>
             )}
           </div>
 
           <div className="form-group">
             <label htmlFor="lifestyle" className="email-and-password">
-              Lifestyle Budget:
+              Lifestyle Budget (₹):
             </label>
             <input
               id="lifestyle"
               name="lifestyle"
               className="email-bar"
               type="number"
-              placeholder="Enter budget for Lifestyle"
+              min="0"
+              placeholder="Enter budget for Lifestyle (0 allowed)"
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.lifestyle}
             />
-            {formik.errors.lifestyle && (
+            {formik.touched.lifestyle && formik.errors.lifestyle && (
               <div className="error">{formik.errors.lifestyle}</div>
             )}
           </div>
 
           <div className="form-group">
             <label htmlFor="obligations" className="email-and-password">
-              Obligations Budget:
+              Obligations Budget (₹):
             </label>
             <input
               id="obligations"
               name="obligations"
               className="email-bar"
               type="number"
-              placeholder="Enter budget for Obligations"
+              min="0"
+              placeholder="Enter budget for Obligations (0 allowed)"
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.obligations}
             />
-            {formik.errors.obligations && (
+            {formik.touched.obligations && formik.errors.obligations && (
               <div className="error">{formik.errors.obligations}</div>
             )}
           </div>
 
           <div className="form-group">
             <label htmlFor="transport" className="email-and-password">
-              Transport Budget:
+              Transport Budget (₹):
             </label>
             <input
               id="transport"
               name="transport"
               className="email-bar"
               type="number"
-              placeholder="Enter budget for Transport"
+              min="0"
+              placeholder="Enter budget for Transport (0 allowed)"
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.transport}
             />
-            {formik.errors.transport && (
+            {formik.touched.transport && formik.errors.transport && (
               <div className="error">{formik.errors.transport}</div>
             )}
           </div>
 
           <div className="form-group">
             <label htmlFor="misc" className="email-and-password">
-              Misc Budget:
+              Misc Budget (₹):
             </label>
             <input
               id="misc"
               name="misc"
               className="email-bar"
               type="number"
-              placeholder="Enter budget for Misc"
+              min="0"
+              placeholder="Enter budget for Misc (0 allowed)"
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.misc}
             />
-            {formik.errors.misc && (
+            {formik.touched.misc && formik.errors.misc && (
               <div className="error">{formik.errors.misc}</div>
             )}
           </div>
 
           <div className="form-group">
             <label htmlFor="savings" className="email-and-password">
-              Savings/Investments Budget:
+              Savings/Investments Budget (₹):
             </label>
             <input
               id="savings"
               name="savings"
               className="email-bar"
               type="number"
-              placeholder="Enter budget for Savings/Investments"
+              min="0"
+              placeholder="Enter budget for Savings/Investments (0 allowed)"
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.savings}
             />
-            {formik.errors.savings && (
+            {formik.touched.savings && formik.errors.savings && (
               <div className="error">{formik.errors.savings}</div>
             )}
           </div>
 
           <div className="form-group">
             <label htmlFor="duressPin" className="email-and-password">
-              Duress Pin:
+              Duress PIN (leave blank to keep unchanged):
             </label>
             <input
               id="duressPin"
               name="duressPin"
               className="email-bar"
-              type="number"
-              placeholder="Enter Duress Pin"
+              type="password"
+              inputMode="numeric"
+              autoComplete="new-password"
+              placeholder="Set or update Duress PIN"
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.duressPin}
             />
-            {formik.errors.duressPin && (
+            {formik.touched.duressPin && formik.errors.duressPin && (
               <div className="error">{formik.errors.duressPin}</div>
             )}
           </div>
 
-          <button type="submit" className="sign-up">
-            Save
+          <button
+            type="submit"
+            className="sign-up"
+            disabled={formik.isSubmitting}
+          >
+            {formik.isSubmitting ? "Saving..." : "Save"}
           </button>
         </form>
       </div>
