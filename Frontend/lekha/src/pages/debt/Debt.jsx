@@ -4,9 +4,11 @@ import { useAuth } from "../../context/useAuth";
 import { useFinance } from "../../context/useFinance";
 import DebtCard from "../../components/debtCard/DebtCard";
 import { useTranslation } from "react-i18next";
+import cardStyles from "../../styles/cards.module.css";
+import formStyles from "../../styles/forms.module.css";
 
 export default function AddDebt() {
-  const { t } = useTranslation("translation", { keyPrefix: "debt" });
+  const { t } = useTranslation();
   const { requestWithAuth } = useAuth();
   const { debts, refreshFinanceData } = useFinance();
 
@@ -15,19 +17,16 @@ export default function AddDebt() {
   const [banner, setBanner] = useState(null);
 
   useEffect(() => {
-    window.scroll({
-      top: 0,
-      behavior: "smooth",
-    });
+    window.scroll({ top: 0, behavior: "smooth" });
   }, []);
 
   const validate = (values) => {
     const errors = {};
 
     if (!values.debtName || !values.debtName.trim()) {
-      errors.debtName = "Required";
+      errors.debtName = t("validation.required");
     } else if (values.debtName.trim().length > 100) {
-      errors.debtName = "Must be 100 characters or less";
+      errors.debtName = t("validation.maxChars100");
     }
 
     const total = Number(values.totalAmount);
@@ -36,9 +35,9 @@ export default function AddDebt() {
       values.totalAmount === null ||
       !Number.isFinite(total)
     ) {
-      errors.totalAmount = "Required";
+      errors.totalAmount = t("validation.required");
     } else if (total <= 0) {
-      errors.totalAmount = "Amount must be greater than 0";
+      errors.totalAmount = t("validation.amountGreaterThanZero");
     }
 
     const remaining = Number(values.remainingBalance);
@@ -47,11 +46,11 @@ export default function AddDebt() {
       values.remainingBalance === null ||
       !Number.isFinite(remaining)
     ) {
-      errors.remainingBalance = "Required";
+      errors.remainingBalance = t("validation.required");
     } else if (remaining < 0) {
-      errors.remainingBalance = "Cannot be negative";
+      errors.remainingBalance = t("validation.cannotBeNegative");
     } else if (Number.isFinite(total) && remaining > total) {
-      errors.remainingBalance = "Cannot exceed total amount";
+      errors.remainingBalance = t("validation.cannotExceedTotal");
     }
 
     const emi = Number(values.monthlyEMI);
@@ -60,9 +59,9 @@ export default function AddDebt() {
       values.monthlyEMI === null ||
       !Number.isFinite(emi)
     ) {
-      errors.monthlyEMI = "Required";
+      errors.monthlyEMI = t("validation.required");
     } else if (emi <= 0) {
-      errors.monthlyEMI = "EMI must be greater than 0";
+      errors.monthlyEMI = t("validation.emiGreaterThanZero");
     }
 
     return errors;
@@ -103,8 +102,8 @@ export default function AddDebt() {
           setBanner({
             type: "success",
             text: editingDebt
-              ? "Debt updated successfully."
-              : "Debt added successfully.",
+              ? t("debt.updatedSuccess")
+              : t("debt.addedSuccess"),
           });
         } else {
           setBanner({
@@ -141,7 +140,7 @@ export default function AddDebt() {
         await refreshFinanceData();
         setBanner({
           type: "success",
-          text: `Recorded EMI payment for ${debt.debtName}.`,
+          text: `${t("debt.emiPaidSuccess")} (${debt.debtName})`,
         });
       } else {
         setBanner({
@@ -171,7 +170,7 @@ export default function AddDebt() {
           setEditingDebt(null);
         }
         await refreshFinanceData();
-        setBanner({ type: "success", text: "Debt deleted." });
+        setBanner({ type: "success", text: t("debt.deletedSuccess") });
       } else {
         setBanner({
           type: "error",
@@ -188,11 +187,9 @@ export default function AddDebt() {
 
   return (
     <div>
-      <div className="card-container">
+      <div className={cardStyles.cardGrid}>
         {debts.length === 0 ? (
-          <p style={{ opacity: 0.75, padding: "1rem" }}>
-            No active debts recorded.
-          </p>
+          <p className={cardStyles.emptyNotice}>{t("debt.empty")}</p>
         ) : (
           debts.map((item) => {
             const total = Number(item.totalAmount) || 0;
@@ -201,7 +198,10 @@ export default function AddDebt() {
               total > 0
                 ? Math.max(
                     0,
-                    Math.min(100, Math.round(((total - remaining) / total) * 100)),
+                    Math.min(
+                      100,
+                      Math.round(((total - remaining) / total) * 100),
+                    ),
                   )
                 : 0;
             return (
@@ -226,122 +226,130 @@ export default function AddDebt() {
         )}
       </div>
 
-      <div className="box">
-        <div className="login-title">
-          {editingDebt ? "Update Debt" : t("title")}
-        </div>
-        <form className="login-box" onSubmit={formik.handleSubmit}>
+      <div className={formStyles.formCard}>
+        <h2 className={formStyles.formTitle}>
+          {editingDebt ? t("debt.updateTitle") : t("debt.title")}
+        </h2>
+        <form className={formStyles.form} onSubmit={formik.handleSubmit}>
           {banner && (
             <div
-              className={`form-banner ${
+              className={`${formStyles.banner} ${
                 banner.type === "error"
-                  ? "form-banner-error"
-                  : "form-banner-success"
+                  ? formStyles.bannerError
+                  : formStyles.bannerSuccess
               }`}
             >
               {banner.text}
             </div>
           )}
 
-          <div className="form-group">
-            <label htmlFor="debtName" className="email-and-password">
-              {t("debtName")}
+          <div className={formStyles.formGroup}>
+            <label htmlFor="debtName" className={formStyles.label}>
+              {t("debt.debtName")}
             </label>
             <input
               id="debtName"
               name="debtName"
-              className="email-bar"
+              className={formStyles.input}
               type="text"
-              placeholder={t("debtNamePlaceholder")}
+              placeholder={t("debt.debtNamePlaceholder")}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.debtName}
             />
             {formik.touched.debtName && formik.errors.debtName ? (
-              <div className="error">{formik.errors.debtName}</div>
+              <div className={formStyles.fieldError}>
+                {formik.errors.debtName}
+              </div>
             ) : null}
           </div>
 
-          <div className="form-group">
-            <label htmlFor="totalAmount" className="email-and-password">
-              {t("totalAmount")}
+          <div className={formStyles.formGroup}>
+            <label htmlFor="totalAmount" className={formStyles.label}>
+              {t("debt.totalAmount")}
             </label>
             <input
               id="totalAmount"
               name="totalAmount"
-              className="email-bar"
+              className={formStyles.input}
               type="number"
-              placeholder={t("totalAmountPlaceholder")}
+              placeholder={t("debt.totalAmountPlaceholder")}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.totalAmount}
             />
             {formik.touched.totalAmount && formik.errors.totalAmount ? (
-              <div className="error">{formik.errors.totalAmount}</div>
+              <div className={formStyles.fieldError}>
+                {formik.errors.totalAmount}
+              </div>
             ) : null}
           </div>
 
-          <div className="form-group">
-            <label htmlFor="remainingBalance" className="email-and-password">
-              {t("remainingBalance")}
+          <div className={formStyles.formGroup}>
+            <label htmlFor="remainingBalance" className={formStyles.label}>
+              {t("debt.remainingBalance")}
             </label>
             <input
               id="remainingBalance"
               name="remainingBalance"
-              className="email-bar"
+              className={formStyles.input}
               type="number"
-              placeholder={t("remainingBalancePlaceholder")}
+              placeholder={t("debt.remainingPlaceholder")}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.remainingBalance}
             />
             {formik.touched.remainingBalance &&
             formik.errors.remainingBalance ? (
-              <div className="error">{formik.errors.remainingBalance}</div>
+              <div className={formStyles.fieldError}>
+                {formik.errors.remainingBalance}
+              </div>
             ) : null}
           </div>
 
-          <div className="form-group">
-            <label htmlFor="monthlyEMI" className="email-and-password">
-              {t("monthlyEmi")}
+          <div className={formStyles.formGroup}>
+            <label htmlFor="monthlyEMI" className={formStyles.label}>
+              {t("debt.monthlyEmi")}
             </label>
             <input
               id="monthlyEMI"
               name="monthlyEMI"
-              className="email-bar"
+              className={formStyles.input}
               type="number"
-              placeholder={t("monthlyEmiPlaceholder")}
+              placeholder={t("debt.emiPlaceholder")}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.monthlyEMI}
             />
             {formik.touched.monthlyEMI && formik.errors.monthlyEMI ? (
-              <div className="error">{formik.errors.monthlyEMI}</div>
+              <div className={formStyles.fieldError}>
+                {formik.errors.monthlyEMI}
+              </div>
             ) : null}
           </div>
 
           <button
             type="submit"
-            className="sign-up"
+            className={formStyles.primaryBtn}
             disabled={formik.isSubmitting}
           >
             {formik.isSubmitting
-              ? "Saving..."
+              ? t("common.saving")
               : editingDebt
-                ? "Save Debt Changes"
-                : t("submitButton")}
+                ? t("debt.saveChanges")
+                : t("debt.submitButton")}
           </button>
 
           {editingDebt && (
             <button
               type="button"
-              className="form-secondary-btn"
+              className={formStyles.secondaryBtn}
               onClick={() => {
                 setEditingDebt(null);
                 setBanner(null);
               }}
             >
-              Cancel Edit
+              {t("common.cancelEdit")}
             </button>
           )}
         </form>

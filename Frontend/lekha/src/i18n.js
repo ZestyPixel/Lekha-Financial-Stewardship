@@ -9,9 +9,16 @@ import mr from "./locales/mr/translation.json";
 import pn from "./locales/pn/translation.json";
 import ur from "./locales/ur/translation.json";
 
+export function applyDocumentDirection(lng) {
+  if (typeof document === "undefined") return;
+  const code = String(lng || "en").split("-")[0].toLowerCase();
+  document.documentElement.lang = code === "pn" ? "pa" : code;
+  document.documentElement.dir = code === "ur" ? "rtl" : "ltr";
+}
+
 i18n
-  .use(LanguageDetector) // auto-detect browser language
-  .use(initReactI18next) // connect to React
+  .use(LanguageDetector)
+  .use(initReactI18next)
   .init({
     resources: {
       en: { translation: en },
@@ -21,17 +28,21 @@ i18n
       pn: { translation: pn },
       ur: { translation: ur },
     },
-    fallbackLng: "en", // if detected language isn't available, use English
+    supportedLngs: ["en", "hi", "bn", "mr", "pn", "ur"],
+    nonExplicitSupportedLngs: true,
+    fallbackLng: "en",
     interpolation: {
-      escapeValue: false, // What this does is prevent XSS attacks by escaping any HTML in the translation strings.
-      // Since React already escapes content by default, we can safely set this to false.
+      escapeValue: false,
     },
     detection: {
-      // where to look for the user's language preference (in order)
       order: ["localStorage", "navigator"],
-      // save the user's choice to localStorage so it persists
       caches: ["localStorage"],
     },
   });
+
+applyDocumentDirection(i18n.resolvedLanguage || i18n.language);
+i18n.on("languageChanged", (lng) => {
+  applyDocumentDirection(lng);
+});
 
 export default i18n;

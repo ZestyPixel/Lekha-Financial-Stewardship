@@ -1,0 +1,62 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2rem 1.25rem;
+  max-width: 480px;
+  margin: 32px auto;
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+}
+
+.title {
+  margin: 0 0 0.5rem;
+  font-size: 1.75rem;
+  color: var(--color-text-primary);
+}
+
+.message {
+  font-weight: 600;
+  margin: 0 0 0.75rem;
+}
+
+.reasons {
+  text-align: left;
+  margin-bottom: 1rem;
+  color: var(--color-text-secondary);
+}
+
+.subtext {
+  color: var(--color-text-muted);
+  margin: 0 0 1.25rem;
+  font-size: 0.95rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 0.75rem;
+}
+
+.otpInput {
+  text-align: center;
+  letter-spacing: 6px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+.actions button {
+  flex: 1;
+  margin-top: 0;
+}

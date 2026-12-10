@@ -1,5 +1,6 @@
-import "./Footer.css";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import styles from "./Footer.module.css";
 
 function Footer() {
   const { t } = useTranslation("translation", {
@@ -7,54 +8,82 @@ function Footer() {
   });
 
   return (
-    <div className="main-footer">
-      <div className="footer">
-        <div className="Useful-links">
-          <div className="usfl-links">
-            <p>{t("usefulLinks")}</p>
-          </div>
-          <div className="links">
-            <p>{t("about")}</p>
-            <p>{t("services")}</p>
-            <p>{t("contact")}</p>
-            <p>{t("blog")}</p>
-          </div>
+    <div className={styles.mainFooter}>
+      <div className={styles.columns}>
+        <div className={styles.column}>
+          <h4 className={styles.columnTitle}>{t("usefulLinks")}</h4>
+          <Link to="/homepage" className={styles.linkItem}>
+            {t("about")}
+          </Link>
+          <Link to="/wealth" className={styles.linkItem}>
+            {t("services")}
+          </Link>
+          <Link to="/goals" className={styles.linkItem}>
+            {t("blog")}
+          </Link>
+          <Link to="/profile" className={styles.linkItem}>
+            {t("contact")}
+          </Link>
         </div>
-        <div className="contact">
-          <div className="contacts">
-            <p>{t("contactUs")}</p>
-          </div>
-          <div className="address">
-            <p>{t("address")}</p>
-          </div>
+
+        <div className={styles.column}>
+          <h4 className={styles.columnTitle}>{t("contactUs")}</h4>
+          <p className={styles.textItem}>{t("address")}</p>
         </div>
-        <div className="policy">
-          <div className="Policy">
-            <p>{t("policy")}</p>
-          </div>
-          <div className="policies">
-            <p>{t("cookiePolicy")}</p>
-            <p>{t("returnPolicy")}</p>
-            <p>{t("securityPolicy")}</p>
-          </div>
+
+        <div className={styles.column}>
+          <h4 className={styles.columnTitle}>{t("policy")}</h4>
+          <p className={styles.textItem}>{t("cookiePolicy")}</p>
+          <p className={styles.textItem}>{t("returnPolicy")}</p>
+          <p className={styles.textItem}>{t("securityPolicy")}</p>
         </div>
       </div>
-      <hr className="divider" />
-      <div className="social-media">
-        <button className="facebook">
+
+      <hr className={styles.divider} />
+
+      <div className={styles.socialRow}>
+        <a
+          className={styles.socialLink}
+          href="https://github.com/ZestyPixel/Lekha-Financial-Stewardship"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Facebook"
+        >
           <img
-            className="facebook-icon"
-            src="images/facebook-circular-logo.png"
+            className={styles.socialIcon}
+            src="/images/facebook-circular-logo.png"
+            alt="Facebook"
           />
-        </button>
-        <button className="x">
-          <img className="x-icon" src="images/32px-X_icon.svg.png" />
-        </button>
-        <button className="youtube">
-          <img className="youtube-icon" src="images/youtube.png" />
-        </button>
+        </a>
+        <a
+          className={styles.socialLink}
+          href="https://github.com/ZestyPixel/Lekha-Financial-Stewardship"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="X"
+        >
+          <img
+            className={styles.socialIcon}
+            src="/images/32px-X_icon.svg.png"
+            alt="X"
+          />
+        </a>
+        <a
+          className={styles.socialLink}
+          href="https://github.com/ZestyPixel/Lekha-Financial-Stewardship"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="YouTube"
+        >
+          <img
+            className={styles.socialIcon}
+            src="/images/youtube.png"
+            alt="YouTube"
+          />
+        </a>
       </div>
-      <p className="copyright">{t("copyright")}</p>
+
+      <p className={styles.copyright}>{t("copyright")}</p>
     </div>
   );
 }

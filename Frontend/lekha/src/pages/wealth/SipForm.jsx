@@ -1,63 +1,46 @@
 import { useFormik } from "formik";
-import { useState, useEffect, useCallback, useRef } from "react";
-import { useAuth } from "../../context/useAuth";
-import { useFinance } from "../../context/useFinance";
+import { useState, useEffect, useCallback } from "react";
+import { useTranslation } from "react-i18next";
+import { useWealthTransaction } from "../../hooks/useWealthTransaction";
+import { getNumberLocale } from "../../utils/functions";
 import Loading from "../../components/loading/Loading";
-import Success from "../../components/success/Success";
-import Failure from "../../components/failure/Failure";
-import Warning from "../../components/warning/Warning";
 import TransactionOtpVerify from "../../components/transactionOtp/TransactionOtpVerify";
-import "./SipForm.css";
+import HisaabAdvisorPanel from "../../components/wealth/HisaabAdvisorPanel";
+import TransactionResult from "../../components/wealth/TransactionResult";
+import formStyles from "../../styles/forms.module.css";
+import wealthStyles from "./WealthLayout.module.css";
 
-function Result({ decision, reasons }) {
-  if (decision === "ALLOW") {
-    return <Success message="Transaction Successful" />;
-  }
-
-  if (decision === "WARN") {
-    return <Warning message="Try again after 1 minute" reasons={reasons} />;
-  }
-
-  if (decision === "BLOCK") {
-    return <Failure message="Transaction blocked" reasons={reasons} />;
-  }
-
-  return null;
+function getDateSuffixKey(day) {
+  if (day === 1) return "wealth.sipForm.dateSuffixSt";
+  if (day === 2) return "wealth.sipForm.dateSuffixNd";
+  if (day === 3) return "wealth.sipForm.dateSuffixRd";
+  return "wealth.sipForm.dateSuffixTh";
 }
 
 export default function SIPInvestment() {
-  const { requestWithAuth } = useAuth();
-  const { refreshFinanceData } = useFinance();
+  const { t, i18n } = useTranslation();
+  const locale = getNumberLocale(i18n.resolvedLanguage || i18n.language);
 
-  const [resultComponent, setResultComponent] = useState(null);
-  const [formError, setFormError] = useState("");
+  const {
+    requestWithAuth,
+    resultState,
+    otpContext,
+    formError,
+    hisaabLoading,
+    hisaabError,
+    answer,
+    askHisaab,
+    submitWealthTransaction,
+    handleOtpVerified,
+    cancelOtp,
+  } = useWealthTransaction();
+
   const [sipActionBanner, setSipActionBanner] = useState(null);
   const [busySipId, setBusySipId] = useState(null);
-  const [hisaabLoading, setHisaabLoading] = useState(false);
-  const [hisaabError, setHisaabError] = useState("");
-  const [answer, setAnswer] = useState(null);
-  const [otpContext, setOtpContext] = useState(null);
   const [sips, setSips] = useState([]);
-  const timerRef = useRef(null);
-
-  const scheduleResultReset = useCallback(() => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => {
-      setResultComponent(null);
-    }, 5000);
-  }, []);
 
   useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  useEffect(() => {
-    window.scrollTo({
-      top: 100,
-      behavior: "smooth",
-    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
   const loadSips = useCallback(async () => {
@@ -103,7 +86,7 @@ export default function SIPInvestment() {
         await fetchSips();
         setSipActionBanner({
           type: "success",
-          text: `SIP status updated to ${status}.`,
+          text: `${t("wealth.sipForm.statusUpdated")} (${status})`,
         });
       } else {
         setSipActionBanner({
@@ -133,7 +116,10 @@ export default function SIPInvestment() {
       const result = await res.json();
       if (res.ok && result.success) {
         await fetchSips();
-        setSipActionBanner({ type: "success", text: "SIP deleted." });
+        setSipActionBanner({
+          type: "success",
+          text: t("wealth.sipForm.deleted"),
+        });
       } else {
         setSipActionBanner({
           type: "error",
@@ -150,29 +136,23 @@ export default function SIPInvestment() {
 
   const validate = (values) => {
     const errors = {};
-
     if (!values.amount || Number(values.amount) <= 0) {
-      errors.amount = "Enter a valid monthly amount";
+      errors.amount = t("validation.enterValidMonthlyAmount");
     }
-
     if (!values.assetType) {
-      errors.assetType = "Required";
+      errors.assetType = t("validation.required");
     }
-
     if (!values.fundName || !values.fundName.trim()) {
-      errors.fundName = "Required";
+      errors.fundName = t("validation.required");
     } else if (values.fundName.trim().length > 150) {
-      errors.fundName = "Must be 150 characters or less";
+      errors.fundName = t("validation.maxChars150");
     }
-
     if (!values.sipDate) {
-      errors.sipDate = "Required";
+      errors.sipDate = t("validation.required");
     }
-
     if (!values.pin) {
-      errors.pin = "Required";
+      errors.pin = t("validation.required");
     }
-
     return errors;
   };
 
@@ -188,99 +168,40 @@ export default function SIPInvestment() {
     },
     validate,
     onSubmit: async (values, { resetForm, setSubmitting }) => {
-      setFormError("");
       try {
-        const response = await requestWithAuth("/addsip", {
-          method: "POST",
-          body: JSON.stringify(values),
+        await submitWealthTransaction({
+          endpoint: "/addsip",
+          values,
+          resetForm,
+          onAfterMutation: fetchSips,
+          fallbackError: "SIP setup failed",
         });
-
-        const result = await response.json();
-
-        if (result.otpRequired) {
-          setOtpContext({
-            message: result.message,
-            reasons: result.security?.reasons ?? [],
-          });
-          return;
-        }
-
-        if (response.ok && result.success) {
-          await Promise.all([fetchSips(), refreshFinanceData()]);
-          resetForm();
-          setAnswer(null);
-          setResultComponent(
-            <Result
-              decision={result.security?.decision || "ALLOW"}
-              reasons={result.security?.reasons || []}
-            />,
-          );
-          scheduleResultReset();
-          return;
-        }
-
-        if (result.security) {
-          await fetchSips();
-          setResultComponent(
-            <Result
-              decision={result.security.decision}
-              reasons={result.security.reasons}
-            />,
-          );
-          scheduleResultReset();
-        } else {
-          setFormError(result.error || "SIP setup failed");
-        }
-      } catch (error) {
-        console.error("SIP setup failed:", error);
-        setFormError("SIP setup failed. Please try again.");
       } finally {
         setSubmitting(false);
       }
     },
   });
 
-  async function askHisaab() {
+  function handleAskHisaab() {
     const { amount, assetType, fundName, reason } = formik.values;
-    if (!amount || Number(amount) <= 0 || !assetType || !fundName.trim()) {
-      setHisaabError(
-        "Please fill in Monthly Amount, Asset Type, and Fund / Asset Name before asking Hisaab.",
-      );
-      return;
-    }
-
-    setHisaabLoading(true);
-    setHisaabError("");
-    setAnswer(null);
-
-    try {
-      const response = await requestWithAuth("/askHisaab", {
-        method: "POST",
-        body: JSON.stringify({
-          query: {
-            action: "start sip",
-            amount: Number(amount),
-            assetType,
-            fundName: fundName.trim(),
-            reason,
-          },
-        }),
-      });
-      const message = await response.json();
-      if (!response.ok || !message?.finalData) {
-        throw new Error(
-          message?.error || "Hisaab advisor is currently unavailable.",
-        );
+    askHisaab(() => {
+      if (!amount || Number(amount) <= 0 || !assetType || !fundName.trim()) {
+        return {
+          ok: false,
+          error: t("wealth.hisaab.fillFieldsError"),
+        };
       }
-      setAnswer(message.finalData);
-    } catch (error) {
-      console.error("Ask Hisaab failed:", error);
-      setHisaabError(
-        error.message || "Could not reach Hisaab advisor. Try again shortly.",
-      );
-    } finally {
-      setHisaabLoading(false);
-    }
+      return {
+        ok: true,
+        query: {
+          action: "start sip",
+          amount: Number(amount),
+          assetType,
+          fundName: fundName.trim(),
+          reason,
+        },
+      };
+    });
   }
 
   if (formik.isSubmitting) {
@@ -292,331 +213,307 @@ export default function SIPInvestment() {
       <TransactionOtpVerify
         message={otpContext.message}
         reasons={otpContext.reasons}
-        onVerified={async (data) => {
-          setOtpContext(null);
-          await Promise.all([fetchSips(), refreshFinanceData()]);
-          formik.resetForm();
-          if (data?.security) {
-            setResultComponent(
-              <Result
-                decision={data.security.decision}
-                reasons={data.security.reasons}
-              />,
-            );
-          } else {
-            setResultComponent(<Success message="Transaction Successful" />);
-          }
-          scheduleResultReset();
-        }}
-        onCancel={() => setOtpContext(null)}
+        onVerified={(data) =>
+          handleOtpVerified(data, {
+            resetForm: formik.resetForm,
+            onAfterMutation: fetchSips,
+          })
+        }
+        onCancel={cancelOtp}
       />
     );
   }
 
-  if (resultComponent) return resultComponent;
+  if (resultState) {
+    return (
+      <TransactionResult
+        decision={resultState.decision}
+        reasons={resultState.reasons}
+      />
+    );
+  }
 
   return (
-    <div className="form-container">
-      <div className="box">
-        <div className="login-title">Setup SIP</div>
-        <form className="login-box" onSubmit={formik.handleSubmit}>
-          {formError && (
-            <div className="form-banner form-banner-error">{formError}</div>
-          )}
-
-          <div className="form-group">
-            <label htmlFor="amount" className="email-and-password">
-              Monthly SIP Amount (₹):
-            </label>
-            <input
-              id="amount"
-              name="amount"
-              className="email-bar"
-              type="number"
-              placeholder="Enter monthly amount (Ex: 5000)"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.amount}
-            />
-            {formik.touched.amount && formik.errors.amount && (
-              <div className="error">{formik.errors.amount}</div>
+    <div className={wealthStyles.pageWrap}>
+      <div className={wealthStyles.topWorkspace}>
+        <div className={formStyles.formCard}>
+          <h2 className={formStyles.formTitle}>{t("wealth.sipForm.title")}</h2>
+          <form className={formStyles.form} onSubmit={formik.handleSubmit}>
+            {formError && (
+              <div className={`${formStyles.banner} ${formStyles.bannerError}`}>
+                {formError}
+              </div>
             )}
-          </div>
 
-          <div className="form-group">
-            <label htmlFor="assetType" className="email-and-password">
-              Asset Type:
-            </label>
-            <select
-              id="assetType"
-              name="assetType"
-              className="email-bar"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.assetType}
-            >
-              <option value="" disabled>
-                Select asset type
-              </option>
-              <option value="MutualFund">Mutual Fund</option>
-              <option value="Stocks">Stocks</option>
-              <option value="Gold">Gold</option>
-            </select>
-            {formik.touched.assetType && formik.errors.assetType && (
-              <div className="error">{formik.errors.assetType}</div>
-            )}
-          </div>
+            <div className={formStyles.formGroup}>
+              <label htmlFor="amount" className={formStyles.label}>
+                {t("wealth.sipForm.monthlyAmount")}
+              </label>
+              <input
+                id="amount"
+                name="amount"
+                className={formStyles.input}
+                type="number"
+                placeholder={t("wealth.sipForm.amountPlaceholder")}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                value={formik.values.amount}
+              />
+              {formik.touched.amount && formik.errors.amount && (
+                <div className={formStyles.fieldError}>
+                  {formik.errors.amount}
+                </div>
+              )}
+            </div>
 
-          <div className="form-group">
-            <label htmlFor="fundName" className="email-and-password">
-              Fund / Asset Name:
-            </label>
-            <input
-              id="fundName"
-              name="fundName"
-              className="email-bar"
-              type="text"
-              placeholder="Ex: Mirae Asset Large Cap Fund"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.fundName}
-            />
-            {formik.touched.fundName && formik.errors.fundName && (
-              <div className="error">{formik.errors.fundName}</div>
-            )}
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="reason" className="email-and-password">
-              Reason:
-            </label>
-            <input
-              id="reason"
-              name="reason"
-              className="email-bar"
-              placeholder="Enter reason"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.reason}
-            />
-            {formik.touched.reason && formik.errors.reason && (
-              <div className="error">{formik.errors.reason}</div>
-            )}
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="sipDate" className="email-and-password">
-              Monthly SIP Debit Date:
-            </label>
-            <select
-              id="sipDate"
-              name="sipDate"
-              className="email-bar"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.sipDate}
-            >
-              <option value="" disabled>
-                Select date of month
-              </option>
-              {[1, 5, 7, 10, 15, 20, 25, 28].map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                  {d === 1 ? "st" : d === 2 ? "nd" : d === 3 ? "rd" : "th"} of
-                  every month
+            <div className={formStyles.formGroup}>
+              <label htmlFor="assetType" className={formStyles.label}>
+                {t("wealth.common.assetType")}
+              </label>
+              <select
+                id="assetType"
+                name="assetType"
+                className={formStyles.select}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                value={formik.values.assetType}
+              >
+                <option value="" disabled>
+                  {t("wealth.assetTypes.selectAssetType")}
                 </option>
-              ))}
-            </select>
-            {formik.touched.sipDate && formik.errors.sipDate && (
-              <div className="error">{formik.errors.sipDate}</div>
-            )}
-          </div>
+                <option value="MutualFund">
+                  {t("wealth.assetTypes.mutualFund")}
+                </option>
+                <option value="Stocks">{t("wealth.assetTypes.stocks")}</option>
+                <option value="Gold">{t("wealth.assetTypes.gold")}</option>
+              </select>
+              {formik.touched.assetType && formik.errors.assetType && (
+                <div className={formStyles.fieldError}>
+                  {formik.errors.assetType}
+                </div>
+              )}
+            </div>
 
-          <div className="form-group">
-            <label htmlFor="pin" className="email-and-password">
-              Account Password / PIN:
-            </label>
-            <input
-              id="pin"
-              name="pin"
-              className="email-bar"
-              type="password"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.pin}
-            />
-            {formik.touched.pin && formik.errors.pin && (
-              <div className="error">{formik.errors.pin}</div>
-            )}
-          </div>
+            <div className={formStyles.formGroup}>
+              <label htmlFor="fundName" className={formStyles.label}>
+                {t("wealth.common.fundName")}
+              </label>
+              <input
+                id="fundName"
+                name="fundName"
+                className={formStyles.input}
+                type="text"
+                placeholder={t("wealth.sipForm.fundNamePlaceholder")}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                value={formik.values.fundName}
+              />
+              {formik.touched.fundName && formik.errors.fundName && (
+                <div className={formStyles.fieldError}>
+                  {formik.errors.fundName}
+                </div>
+              )}
+            </div>
 
-          <div className="sign">
-            <button type="submit" className="sign-in">
-              Start SIP
-            </button>
-            <button
-              className="ask-hisaab"
-              onClick={askHisaab}
-              type="button"
-              disabled={hisaabLoading}
-            >
-              {hisaabLoading
-                ? "Reviewing..."
-                : "Ask Hisaab before transaction !"}
-            </button>
-          </div>
-        </form>
+            <div className={formStyles.formGroup}>
+              <label htmlFor="reason" className={formStyles.label}>
+                {t("wealth.common.reason")}
+              </label>
+              <input
+                id="reason"
+                name="reason"
+                className={formStyles.input}
+                placeholder={t("wealth.common.reasonPlaceholder")}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                value={formik.values.reason}
+              />
+              {formik.touched.reason && formik.errors.reason && (
+                <div className={formStyles.fieldError}>
+                  {formik.errors.reason}
+                </div>
+              )}
+            </div>
+
+            <div className={formStyles.formGroup}>
+              <label htmlFor="sipDate" className={formStyles.label}>
+                {t("wealth.sipForm.debitDate")}
+              </label>
+              <select
+                id="sipDate"
+                name="sipDate"
+                className={formStyles.select}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                value={formik.values.sipDate}
+              >
+                <option value="" disabled>
+                  {t("wealth.sipForm.selectDate")}
+                </option>
+                {[1, 5, 7, 10, 15, 20, 25, 28].map((d) => (
+                  <option key={d} value={d}>
+                    {d} {t(getDateSuffixKey(d))}
+                  </option>
+                ))}
+              </select>
+              {formik.touched.sipDate && formik.errors.sipDate && (
+                <div className={formStyles.fieldError}>
+                  {formik.errors.sipDate}
+                </div>
+              )}
+            </div>
+
+            <div className={formStyles.formGroup}>
+              <label htmlFor="pin" className={formStyles.label}>
+                {t("wealth.common.pin")}
+              </label>
+              <input
+                id="pin"
+                name="pin"
+                className={formStyles.input}
+                type="password"
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                value={formik.values.pin}
+              />
+              {formik.touched.pin && formik.errors.pin && (
+                <div className={formStyles.fieldError}>{formik.errors.pin}</div>
+              )}
+            </div>
+
+            <div className={formStyles.actionRow}>
+              <button type="submit" className={formStyles.primaryBtn}>
+                {t("wealth.sipForm.submitButton")}
+              </button>
+              <button
+                className={formStyles.advisorBtn}
+                onClick={handleAskHisaab}
+                type="button"
+                disabled={hisaabLoading}
+              >
+                {hisaabLoading
+                  ? t("common.reviewing")
+                  : t("wealth.hisaab.askBefore")}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <HisaabAdvisorPanel
+          loading={hisaabLoading}
+          error={hisaabError}
+          answer={answer}
+        />
       </div>
 
-      {hisaabLoading && (
-        <div className="hisaab-loader">
-          <p>Hisaab is reviewing your transaction</p>
-          <div className="hisaab-line"></div>
-        </div>
-      )}
-
-      {hisaabError && (
-        <div
-          className="form-banner form-banner-error"
-          style={{ maxWidth: "600px", margin: "16px auto" }}
-        >
-          {hisaabError}
-        </div>
-      )}
-
-      {!hisaabLoading && answer && (
-        <div className="text">
-          <p>
-            <strong>Decision:</strong> {answer.decision}
-          </p>
-          <p>
-            <strong>Risk:</strong> {answer.risk}
-          </p>
-          <p>
-            <strong>Reason:</strong> {answer.reason}
-          </p>
-          {answer.impact && (
-            <p>
-              <strong>To Note:</strong> {answer.impact}
-            </p>
-          )}
-          <p>
-            <strong>Alternative:</strong> {answer.alternative}
-          </p>
-        </div>
-      )}
-
       {sips.length > 0 && (
-        <div className="investments-list">
-          <h3>Your SIPs</h3>
+        <div className={wealthStyles.tableSection}>
+          <h3 className={wealthStyles.tableTitle}>
+            {t("wealth.sipForm.tableTitle")}
+          </h3>
           {sipActionBanner && (
             <div
-              className={`form-banner ${
+              className={`${formStyles.banner} ${
                 sipActionBanner.type === "error"
-                  ? "form-banner-error"
-                  : "form-banner-success"
+                  ? formStyles.bannerError
+                  : formStyles.bannerSuccess
               }`}
             >
               {sipActionBanner.text}
             </div>
           )}
-          <table className="investments-table">
-            <thead>
-              <tr>
-                <th>Fund Name</th>
-                <th>Type</th>
-                <th>Monthly</th>
-                <th>SIP Date</th>
-                <th>Status</th>
-                <th>Started</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {sips.map((sip) => {
-                const isBusy = busySipId === sip._id;
-                return (
-                  <tr key={sip._id}>
-                    <td>{sip.fundName}</td>
-                    <td>{sip.assetType}</td>
-                    <td>
-                      ₹{Number(sip.monthlyAmount).toLocaleString("en-IN")}
-                    </td>
-                    <td>
-                      {sip.sipDate}
-                      {sip.sipDate === 1
-                        ? "st"
-                        : sip.sipDate === 2
-                          ? "nd"
-                          : sip.sipDate === 3
-                            ? "rd"
-                            : "th"}
-                    </td>
-                    <td>
-                      <span
-                        className={`status-badge ${(sip.status || "active").toLowerCase()}`}
-                      >
-                        {sip.status}
-                      </span>
-                    </td>
-                    <td>
-                      {new Date(
-                        sip.startDate || sip.createdAt,
-                      ).toLocaleDateString("en-IN")}
-                    </td>
-                    <td>
-                      <div className="sip-action-group">
-                        {sip.status === "Active" && (
-                          <button
-                            type="button"
-                            className="sip-action-btn"
-                            disabled={isBusy}
-                            onClick={() =>
-                              handleSipStatusChange(sip._id, "Paused")
-                            }
-                          >
-                            Pause
-                          </button>
-                        )}
-                        {sip.status === "Paused" && (
-                          <button
-                            type="button"
-                            className="sip-action-btn"
-                            disabled={isBusy}
-                            onClick={() =>
-                              handleSipStatusChange(sip._id, "Active")
-                            }
-                          >
-                            Resume
-                          </button>
-                        )}
-                        {sip.status !== "Stopped" && (
-                          <button
-                            type="button"
-                            className="sip-action-btn"
-                            disabled={isBusy}
-                            onClick={() =>
-                              handleSipStatusChange(sip._id, "Stopped")
-                            }
-                          >
-                            Stop
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          className="sip-action-btn danger"
-                          disabled={isBusy}
-                          onClick={() => handleDeleteSip(sip._id)}
+          <div className={wealthStyles.tableScroll}>
+            <table className={wealthStyles.table}>
+              <thead>
+                <tr>
+                  <th>{t("wealth.transferForm.fundName").replace(/:$/, "")}</th>
+                  <th>{t("common.type")}</th>
+                  <th>{t("wealth.sipForm.monthly")}</th>
+                  <th>{t("wealth.sipForm.sipDateCol")}</th>
+                  <th>{t("common.status")}</th>
+                  <th>{t("wealth.sipForm.started")}</th>
+                  <th>{t("common.actions")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sips.map((sip) => {
+                  const isBusy = busySipId === sip._id;
+                  const statusClass =
+                    wealthStyles[(sip.status || "active").toLowerCase()] || "";
+                  return (
+                    <tr key={sip._id}>
+                      <td>{sip.fundName}</td>
+                      <td>{sip.assetType}</td>
+                      <td>
+                        ₹{Number(sip.monthlyAmount).toLocaleString(locale)}
+                      </td>
+                      <td>{sip.sipDate}</td>
+                      <td>
+                        <span
+                          className={`${wealthStyles.statusBadge} ${statusClass}`}
                         >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                          {sip.status}
+                        </span>
+                      </td>
+                      <td>
+                        {new Date(
+                          sip.startDate || sip.createdAt,
+                        ).toLocaleDateString(locale)}
+                      </td>
+                      <td>
+                        <div className={wealthStyles.sipActionGroup}>
+                          {sip.status === "Active" && (
+                            <button
+                              type="button"
+                              className={wealthStyles.sipActionBtn}
+                              disabled={isBusy}
+                              onClick={() =>
+                                handleSipStatusChange(sip._id, "Paused")
+                              }
+                            >
+                              {t("common.pause")}
+                            </button>
+                          )}
+                          {sip.status === "Paused" && (
+                            <button
+                              type="button"
+                              className={wealthStyles.sipActionBtn}
+                              disabled={isBusy}
+                              onClick={() =>
+                                handleSipStatusChange(sip._id, "Active")
+                              }
+                            >
+                              {t("common.resume")}
+                            </button>
+                          )}
+                          {sip.status !== "Stopped" && (
+                            <button
+                              type="button"
+                              className={wealthStyles.sipActionBtn}
+                              disabled={isBusy}
+                              onClick={() =>
+                                handleSipStatusChange(sip._id, "Stopped")
+                              }
+                            >
+                              {t("common.stop")}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className={`${wealthStyles.sipActionBtn} ${wealthStyles.sipActionDanger}`}
+                            disabled={isBusy}
+                            onClick={() => handleDeleteSip(sip._id)}
+                          >
+                            {t("common.delete")}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>

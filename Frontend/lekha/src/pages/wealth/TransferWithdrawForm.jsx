@@ -1,86 +1,75 @@
 import { useFormik } from "formik";
-import { useState, useEffect, useCallback, useRef } from "react";
-import { useAuth } from "../../context/useAuth";
-import { useFinance } from "../../context/useFinance";
+import { useState, useEffect, useCallback } from "react";
+import { useTranslation } from "react-i18next";
+import { useWealthTransaction } from "../../hooks/useWealthTransaction";
+import { getNumberLocale } from "../../utils/functions";
 import Loading from "../../components/loading/Loading";
-import Success from "../../components/success/Success";
-import Failure from "../../components/failure/Failure";
-import Warning from "../../components/warning/Warning";
 import TransactionOtpVerify from "../../components/transactionOtp/TransactionOtpVerify";
-import "./TransferWithdrawForm.css";
+import HisaabAdvisorPanel from "../../components/wealth/HisaabAdvisorPanel";
+import TransactionResult from "../../components/wealth/TransactionResult";
+import formStyles from "../../styles/forms.module.css";
+import wealthStyles from "./WealthLayout.module.css";
 
-function Result({ decision, reasons }) {
-  if (decision === "ALLOW") {
-    return <Success message="Transaction Successful" />;
-  }
-
-  if (decision === "WARN") {
-    return <Warning message="Try again after 1 minute" reasons={reasons} />;
-  }
-
-  if (decision === "BLOCK") {
-    return <Failure message="Transaction blocked" reasons={reasons} />;
-  }
-
-  return null;
-}
-
-function BankAccountFields({ formik }) {
+function BankAccountFields({ formik, t }) {
   return (
     <>
-      <div className="form-group">
-        <label htmlFor="destAccountNumber" className="email-and-password">
-          Account Number:
+      <div className={formStyles.formGroup}>
+        <label htmlFor="destAccountNumber" className={formStyles.label}>
+          {t("wealth.transferForm.accountNumber")}
         </label>
         <input
           id="destAccountNumber"
           name="destAccountNumber"
-          className="email-bar"
+          className={formStyles.input}
           type="text"
-          placeholder="Enter account number"
+          placeholder={t("wealth.transferForm.accountNumberPlaceholder")}
           onChange={formik.handleChange}
           onBlur={formik.handleBlur}
           value={formik.values.destAccountNumber}
         />
         {formik.touched.destAccountNumber &&
           formik.errors.destAccountNumber && (
-            <div className="error">{formik.errors.destAccountNumber}</div>
+            <div className={formStyles.fieldError}>
+              {formik.errors.destAccountNumber}
+            </div>
           )}
       </div>
-      <div className="form-group">
-        <label htmlFor="destIfsc" className="email-and-password">
-          IFSC Code:
+      <div className={formStyles.formGroup}>
+        <label htmlFor="destIfsc" className={formStyles.label}>
+          {t("wealth.transferForm.ifscCode")}
         </label>
         <input
           id="destIfsc"
           name="destIfsc"
-          className="email-bar"
+          className={formStyles.input}
           type="text"
-          placeholder="e.g. SBIN0001234"
+          placeholder={t("wealth.transferForm.ifscPlaceholder")}
           onChange={formik.handleChange}
           onBlur={formik.handleBlur}
           value={formik.values.destIfsc}
         />
         {formik.touched.destIfsc && formik.errors.destIfsc && (
-          <div className="error">{formik.errors.destIfsc}</div>
+          <div className={formStyles.fieldError}>{formik.errors.destIfsc}</div>
         )}
       </div>
-      <div className="form-group">
-        <label htmlFor="destBankName" className="email-and-password">
-          Bank Name:
+      <div className={formStyles.formGroup}>
+        <label htmlFor="destBankName" className={formStyles.label}>
+          {t("wealth.transferForm.bankName")}
         </label>
         <input
           id="destBankName"
           name="destBankName"
-          className="email-bar"
+          className={formStyles.input}
           type="text"
-          placeholder="e.g. State Bank of India"
+          placeholder={t("wealth.transferForm.bankNamePlaceholder")}
           onChange={formik.handleChange}
           onBlur={formik.handleBlur}
           value={formik.values.destBankName}
         />
         {formik.touched.destBankName && formik.errors.destBankName && (
-          <div className="error">{formik.errors.destBankName}</div>
+          <div className={formStyles.fieldError}>
+            {formik.errors.destBankName}
+          </div>
         )}
       </div>
     </>
@@ -88,36 +77,28 @@ function BankAccountFields({ formik }) {
 }
 
 export default function TransferWithdraw() {
-  const { requestWithAuth } = useAuth();
-  const { refreshFinanceData } = useFinance();
+  const { t, i18n } = useTranslation();
+  const locale = getNumberLocale(i18n.resolvedLanguage || i18n.language);
 
-  const [resultComponent, setResultComponent] = useState(null);
-  const [formError, setFormError] = useState("");
-  const [hisaabLoading, setHisaabLoading] = useState(false);
-  const [hisaabError, setHisaabError] = useState("");
-  const [answer, setAnswer] = useState(null);
-  const [otpContext, setOtpContext] = useState(null);
+  const {
+    requestWithAuth,
+    resultState,
+    otpContext,
+    formError,
+    hisaabLoading,
+    hisaabError,
+    answer,
+    clearFeedback,
+    askHisaab,
+    submitWealthTransaction,
+    handleOtpVerified,
+    cancelOtp,
+  } = useWealthTransaction();
+
   const [activeInvestments, setActiveInvestments] = useState([]);
-  const timerRef = useRef(null);
-
-  const scheduleResultReset = useCallback(() => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => {
-      setResultComponent(null);
-    }, 5000);
-  }, []);
 
   useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  useEffect(() => {
-    window.scrollTo({
-      top: 100,
-      behavior: "smooth",
-    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
   const loadActiveInvestments = useCallback(async () => {
@@ -141,50 +122,50 @@ export default function TransferWithdraw() {
     const errors = {};
 
     if (!values.transactionType) {
-      errors.transactionType = "Required";
+      errors.transactionType = t("validation.required");
     }
 
     if (!values.amount || Number(values.amount) <= 0) {
-      errors.amount = "Enter a valid amount";
+      errors.amount = t("validation.enterValidAmount");
     }
 
     if (values.transactionType === "Redeem" && !values.investmentId) {
-      errors.investmentId = "Please select an investment to redeem";
+      errors.investmentId = t("validation.selectInvestment");
     }
 
     if (values.transactionType === "Transfer") {
       if (!values.destinationType) {
-        errors.destinationType = "Required for transfers";
+        errors.destinationType = t("validation.requiredForTransfers");
       }
       if (!values.destAccountNumber || !values.destAccountNumber.trim()) {
-        errors.destAccountNumber = "Required";
+        errors.destAccountNumber = t("validation.required");
       }
       if (!values.destIfsc || !values.destIfsc.trim()) {
-        errors.destIfsc = "Required";
+        errors.destIfsc = t("validation.required");
       }
       if (!values.destBankName || !values.destBankName.trim()) {
-        errors.destBankName = "Required";
+        errors.destBankName = t("validation.required");
       }
     }
 
     if (values.transactionType === "MakeTransaction") {
       if (!values.description || !values.description.trim()) {
-        errors.description = "Required";
+        errors.description = t("validation.required");
       } else if (values.description.trim().length > 200) {
-        errors.description = "Must be 200 characters or less";
+        errors.description = t("validation.maxChars200");
       }
 
       if (!values.category) {
-        errors.category = "Required";
+        errors.category = t("validation.selectCategory");
       }
     }
 
     if (!values.transactionDate) {
-      errors.transactionDate = "Required";
+      errors.transactionDate = t("validation.required");
     }
 
     if (!values.pin) {
-      errors.pin = "Required";
+      errors.pin = t("validation.required");
     }
 
     return errors;
@@ -210,57 +191,17 @@ export default function TransferWithdraw() {
     },
     validate,
     onSubmit: async (values, { resetForm, setSubmitting }) => {
-      setFormError("");
       try {
-        const response = await requestWithAuth("/transferwithdraw", {
-          method: "POST",
-          body: JSON.stringify(values),
-        });
-
-        const result = await response.json();
-
-        if (result.otpRequired) {
-          setOtpContext({
-            message: result.message,
-            reasons: result.security?.reasons ?? [],
-          });
-          return;
-        }
-
-        if (response.ok && result.success) {
-          await Promise.all([
-            refreshFinanceData(),
+        await submitWealthTransaction({
+          endpoint: "/transferwithdraw",
+          values,
+          resetForm,
+          onAfterMutation:
             values.transactionType === "Redeem"
-              ? fetchActiveInvestments()
-              : Promise.resolve(),
-          ]);
-          resetForm();
-          setAnswer(null);
-          setResultComponent(
-            <Result
-              decision={result.security?.decision || "ALLOW"}
-              reasons={result.security?.reasons || []}
-            />,
-          );
-          scheduleResultReset();
-          return;
-        }
-
-        if (result.security) {
-          await refreshFinanceData();
-          setResultComponent(
-            <Result
-              decision={result.security.decision}
-              reasons={result.security.reasons}
-            />,
-          );
-          scheduleResultReset();
-        } else {
-          setFormError(result.error || "Transaction failed");
-        }
-      } catch (error) {
-        console.error("Transaction failed:", error);
-        setFormError("Transaction failed. Please try again.");
+              ? fetchActiveInvestments
+              : undefined,
+          fallbackError: "Transaction failed",
+        });
       } finally {
         setSubmitting(false);
       }
@@ -280,49 +221,27 @@ export default function TransferWithdraw() {
     };
   }, [formik.values.transactionType, loadActiveInvestments]);
 
-  async function askHisaab() {
+  function handleAskHisaab() {
     const { amount, assetType, reason, fundName, transactionType } =
       formik.values;
-    if (!amount || Number(amount) <= 0 || !transactionType) {
-      setHisaabError(
-        "Please select a transaction type and enter a valid amount first.",
-      );
-      return;
-    }
-
-    setHisaabLoading(true);
-    setHisaabError("");
-    setAnswer(null);
-
-    try {
-      const action = transactionType === "Redeem" ? "redeem" : "transfer";
-      const response = await requestWithAuth("/askHisaab", {
-        method: "POST",
-        body: JSON.stringify({
-          query: {
-            action,
-            amount: Number(amount),
-            assetType,
-            reason,
-            fundName,
-          },
-        }),
-      });
-      const message = await response.json();
-      if (!response.ok || !message?.finalData) {
-        throw new Error(
-          message?.error || "Hisaab advisor is currently unavailable.",
-        );
+    askHisaab(() => {
+      if (!amount || Number(amount) <= 0 || !transactionType) {
+        return {
+          ok: false,
+          error: t("wealth.hisaab.fillFieldsError"),
+        };
       }
-      setAnswer(message.finalData);
-    } catch (error) {
-      console.error("Ask Hisaab failed:", error);
-      setHisaabError(
-        error.message || "Could not reach Hisaab advisor. Try again shortly.",
-      );
-    } finally {
-      setHisaabLoading(false);
-    }
+      return {
+        ok: true,
+        query: {
+          action: transactionType === "Redeem" ? "redeem" : "transfer",
+          amount: Number(amount),
+          assetType,
+          reason,
+          fundName,
+        },
+      };
+    });
   }
 
   const isTransfer = formik.values.transactionType === "Transfer";
@@ -338,342 +257,350 @@ export default function TransferWithdraw() {
       <TransactionOtpVerify
         message={otpContext.message}
         reasons={otpContext.reasons}
-        onVerified={async (data) => {
-          setOtpContext(null);
-          await Promise.all([refreshFinanceData(), fetchActiveInvestments()]);
-          formik.resetForm();
-          if (data?.security) {
-            setResultComponent(
-              <Result
-                decision={data.security.decision}
-                reasons={data.security.reasons}
-              />,
-            );
-          } else {
-            setResultComponent(<Success message="Transaction Successful" />);
-          }
-          scheduleResultReset();
-        }}
-        onCancel={() => setOtpContext(null)}
+        onVerified={(data) =>
+          handleOtpVerified(data, {
+            resetForm: formik.resetForm,
+            onAfterMutation: fetchActiveInvestments,
+          })
+        }
+        onCancel={cancelOtp}
       />
     );
   }
 
-  if (resultComponent) return resultComponent;
+  if (resultState) {
+    return (
+      <TransactionResult
+        decision={resultState.decision}
+        reasons={resultState.reasons}
+      />
+    );
+  }
 
   return (
-    <div className="form-container">
-      <div className="box">
-        <div className="login-title">Transfer / Withdraw</div>
-        <form className="login-box" onSubmit={formik.handleSubmit}>
-          {formError && (
-            <div className="form-banner form-banner-error">{formError}</div>
-          )}
-
-          <div className="form-group">
-            <label htmlFor="transactionType" className="email-and-password">
-              Transaction Type:
-            </label>
-            <select
-              id="transactionType"
-              name="transactionType"
-              className="email-bar"
-              onChange={(e) => {
-                formik.handleChange(e);
-                setFormError("");
-                setAnswer(null);
-                if (e.target.value === "Transfer") {
-                  formik.setFieldValue("destinationType", "BankAccount");
-                  formik.setFieldValue("fundName", "");
-                }
-              }}
-              onBlur={formik.handleBlur}
-              value={formik.values.transactionType}
-            >
-              <option value="" disabled>
-                Select transaction type
-              </option>
-              <option value="Transfer">Transfer</option>
-              <option value="Redeem">
-                Redeem (Mutual Fund / Gold / Stocks)
-              </option>
-              <option value="MakeTransaction">Make Transaction</option>
-            </select>
-            {formik.touched.transactionType &&
-              formik.errors.transactionType && (
-                <div className="error">{formik.errors.transactionType}</div>
-              )}
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="amount" className="email-and-password">
-              Amount (₹):
-            </label>
-            <input
-              id="amount"
-              name="amount"
-              className="email-bar"
-              type="number"
-              placeholder="Enter amount (Ex: 10000)"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.amount}
-            />
-            {formik.touched.amount && formik.errors.amount && (
-              <div className="error">{formik.errors.amount}</div>
+    <div className={wealthStyles.pageWrap}>
+      <div className={wealthStyles.topWorkspace}>
+        <div className={formStyles.formCard}>
+          <h2 className={formStyles.formTitle}>
+            {t("wealth.transferForm.title")}
+          </h2>
+          <form className={formStyles.form} onSubmit={formik.handleSubmit}>
+            {formError && (
+              <div className={`${formStyles.banner} ${formStyles.bannerError}`}>
+                {formError}
+              </div>
             )}
-          </div>
 
-          {isRedeem && (
-            <div className="form-group">
-              <label htmlFor="investmentId" className="email-and-password">
-                Redeem From:
+            <div className={formStyles.formGroup}>
+              <label htmlFor="transactionType" className={formStyles.label}>
+                {t("wealth.transferForm.transactionType")}
               </label>
-              {activeInvestments.length === 0 ? (
-                <p className="error">
-                  No active investments to redeem from. Make a lumpsum
-                  investment first.
-                </p>
-              ) : (
-                <select
-                  id="investmentId"
-                  name="investmentId"
-                  className="email-bar"
-                  onChange={(e) => {
-                    formik.handleChange(e);
-                    const selected = activeInvestments.find(
-                      (inv) => inv._id === e.target.value,
-                    );
-                    if (selected) {
-                      formik.setFieldValue("fundName", selected.fundName);
-                      formik.setFieldValue("assetType", selected.assetType);
-                      formik.setFieldValue("sourceType", selected.assetType);
-                    }
-                  }}
-                  onBlur={formik.handleBlur}
-                  value={formik.values.investmentId || ""}
-                >
-                  <option value="" disabled>
-                    Select an investment to redeem
-                  </option>
-                  {activeInvestments.map((inv) => {
-                    const available =
-                      inv.currentValue - (inv.redeemedAmount || 0);
-                    return (
-                      <option key={inv._id} value={inv._id}>
-                        {inv.fundName} ({inv.assetType}) — ₹
-                        {available.toLocaleString("en-IN")} available
-                      </option>
-                    );
-                  })}
-                </select>
-              )}
-              {formik.touched.investmentId && formik.errors.investmentId && (
-                <div className="error">{formik.errors.investmentId}</div>
-              )}
+              <select
+                id="transactionType"
+                name="transactionType"
+                className={formStyles.select}
+                onChange={(e) => {
+                  formik.handleChange(e);
+                  clearFeedback();
+                  if (e.target.value === "Transfer") {
+                    formik.setFieldValue("destinationType", "BankAccount");
+                    formik.setFieldValue("fundName", "");
+                  }
+                }}
+                onBlur={formik.handleBlur}
+                value={formik.values.transactionType}
+              >
+                <option value="" disabled>
+                  {t("wealth.transferForm.selectType")}
+                </option>
+                <option value="Transfer">
+                  {t("wealth.transferForm.transfer")}
+                </option>
+                <option value="Redeem">
+                  {t("wealth.transferForm.redeem")}
+                </option>
+                <option value="MakeTransaction">
+                  {t("wealth.transferForm.makeTransaction")}
+                </option>
+              </select>
+              {formik.touched.transactionType &&
+                formik.errors.transactionType && (
+                  <div className={formStyles.fieldError}>
+                    {formik.errors.transactionType}
+                  </div>
+                )}
             </div>
-          )}
 
-          {isTransfer && (
-            <>
-              <div className="form-group">
-                <label htmlFor="destinationType" className="email-and-password">
-                  Destination Type:
-                </label>
-                <select
-                  id="destinationType"
-                  name="destinationType"
-                  className="email-bar"
-                  onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
-                  value={formik.values.destinationType}
-                >
-                  <option value="BankAccount">Bank Account</option>
-                </select>
-                {formik.touched.destinationType &&
-                  formik.errors.destinationType && (
-                    <div className="error">{formik.errors.destinationType}</div>
-                  )}
-              </div>
-
-              {formik.values.destinationType === "BankAccount" && (
-                <BankAccountFields formik={formik} />
-              )}
-            </>
-          )}
-
-          {isMakeTransaction && (
-            <>
-              <div className="form-group">
-                <label htmlFor="description" className="email-and-password">
-                  Description:
-                </label>
-                <input
-                  id="description"
-                  name="description"
-                  className="email-bar"
-                  type="text"
-                  placeholder="Ex: Chai Garam, Mall"
-                  onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
-                  value={formik.values.description}
-                />
-                {formik.touched.description && formik.errors.description && (
-                  <div className="error">{formik.errors.description}</div>
-                )}
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="category" className="email-and-password">
-                  Expense Category:
-                </label>
-                <select
-                  id="category"
-                  name="category"
-                  className="email-bar"
-                  onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
-                  value={formik.values.category}
-                >
-                  <option value="" disabled>
-                    Select a category
-                  </option>
-                  <option value="Housing">Housing & Utilities</option>
-                  <option value="Food">Food & Dining</option>
-                  <option value="Transportation">Transportation</option>
-                  <option value="Lifestyle">Lifestyle & Leisure</option>
-                  <option value="Health">Health & Wellness</option>
-                  <option value="Financial">Financial Obligations</option>
-                  <option value="Savings">Savings & Investments</option>
-                  <option value="Miscellaneous">Miscellaneous</option>
-                </select>
-                {formik.touched.category && formik.errors.category && (
-                  <div className="error">{formik.errors.category}</div>
-                )}
-              </div>
-            </>
-          )}
-
-          {(isTransfer || isRedeem) && (
-            <div className="form-group">
-              <label htmlFor="reason" className="email-and-password">
-                Reason:
+            <div className={formStyles.formGroup}>
+              <label htmlFor="amount" className={formStyles.label}>
+                {t("wealth.transferForm.amount")}
               </label>
               <input
-                id="reason"
-                name="reason"
-                className="email-bar"
-                placeholder="Enter reason"
+                id="amount"
+                name="amount"
+                className={formStyles.input}
+                type="number"
+                placeholder={t("wealth.transferForm.amountPlaceholder")}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
-                value={formik.values.reason}
+                value={formik.values.amount}
               />
-              {formik.touched.reason && formik.errors.reason && (
-                <div className="error">{formik.errors.reason}</div>
+              {formik.touched.amount && formik.errors.amount && (
+                <div className={formStyles.fieldError}>
+                  {formik.errors.amount}
+                </div>
               )}
             </div>
-          )}
 
-          <div className="form-group">
-            <label htmlFor="transactionDate" className="email-and-password">
-              Transaction Date:
-            </label>
-            <input
-              id="transactionDate"
-              name="transactionDate"
-              className="email-bar"
-              type="date"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.transactionDate}
-            />
-            {formik.touched.transactionDate &&
-              formik.errors.transactionDate && (
-                <div className="error">{formik.errors.transactionDate}</div>
-              )}
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="pin" className="email-and-password">
-              Account Password / PIN:
-            </label>
-            <input
-              id="pin"
-              name="pin"
-              className="email-bar"
-              type="password"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.pin}
-            />
-            {formik.touched.pin && formik.errors.pin && (
-              <div className="error">{formik.errors.pin}</div>
-            )}
-          </div>
-
-          <div className="sign">
-            <button type="submit" className="sign-in">
-              {isTransfer
-                ? "Transfer Funds"
-                : isRedeem
-                  ? "Redeem Asset"
-                  : isMakeTransaction
-                    ? "Make Transaction"
-                    : "Submit"}
-            </button>
             {isRedeem && (
-              <button
-                className="ask-hisaab"
-                type="button"
-                onClick={askHisaab}
-                disabled={hisaabLoading}
-              >
-                {hisaabLoading
-                  ? "Reviewing..."
-                  : "Ask Hisaab before transaction !"}
-              </button>
+              <div className={formStyles.formGroup}>
+                <label htmlFor="investmentId" className={formStyles.label}>
+                  {t("wealth.transferForm.redeemFrom")}
+                </label>
+                {activeInvestments.length === 0 ? (
+                  <p className={formStyles.fieldError}>
+                    {t("wealth.transferForm.noActiveInvestments")}
+                  </p>
+                ) : (
+                  <select
+                    id="investmentId"
+                    name="investmentId"
+                    className={formStyles.select}
+                    onChange={(e) => {
+                      formik.handleChange(e);
+                      const selected = activeInvestments.find(
+                        (inv) => inv._id === e.target.value,
+                      );
+                      if (selected) {
+                        formik.setFieldValue("fundName", selected.fundName);
+                        formik.setFieldValue("assetType", selected.assetType);
+                        formik.setFieldValue("sourceType", selected.assetType);
+                      }
+                    }}
+                    onBlur={formik.handleBlur}
+                    value={formik.values.investmentId || ""}
+                  >
+                    <option value="" disabled>
+                      {t("wealth.transferForm.redeemFromDefault")}
+                    </option>
+                    {activeInvestments.map((inv) => {
+                      const available =
+                        inv.currentValue - (inv.redeemedAmount || 0);
+                      return (
+                        <option key={inv._id} value={inv._id}>
+                          {inv.fundName} ({inv.assetType}) — ₹
+                          {available.toLocaleString(locale)}{" "}
+                          {t("wealth.transferForm.available")}
+                        </option>
+                      );
+                    })}
+                  </select>
+                )}
+                {formik.touched.investmentId && formik.errors.investmentId && (
+                  <div className={formStyles.fieldError}>
+                    {formik.errors.investmentId}
+                  </div>
+                )}
+              </div>
             )}
-          </div>
-        </form>
+
+            {isTransfer && (
+              <>
+                <div className={formStyles.formGroup}>
+                  <label htmlFor="destinationType" className={formStyles.label}>
+                    {t("wealth.transferForm.destinationType")}
+                  </label>
+                  <select
+                    id="destinationType"
+                    name="destinationType"
+                    className={formStyles.select}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    value={formik.values.destinationType}
+                  >
+                    <option value="BankAccount">
+                      {t("wealth.transferForm.bankAccount")}
+                    </option>
+                  </select>
+                  {formik.touched.destinationType &&
+                    formik.errors.destinationType && (
+                      <div className={formStyles.fieldError}>
+                        {formik.errors.destinationType}
+                      </div>
+                    )}
+                </div>
+
+                {formik.values.destinationType === "BankAccount" && (
+                  <BankAccountFields formik={formik} t={t} />
+                )}
+              </>
+            )}
+
+            {isMakeTransaction && (
+              <>
+                <div className={formStyles.formGroup}>
+                  <label htmlFor="description" className={formStyles.label}>
+                    {t("monthlyExpenses.description")}
+                  </label>
+                  <input
+                    id="description"
+                    name="description"
+                    className={formStyles.input}
+                    type="text"
+                    placeholder={t("monthlyExpenses.descriptionPlaceholder")}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    value={formik.values.description}
+                  />
+                  {formik.touched.description && formik.errors.description && (
+                    <div className={formStyles.fieldError}>
+                      {formik.errors.description}
+                    </div>
+                  )}
+                </div>
+
+                <div className={formStyles.formGroup}>
+                  <label htmlFor="category" className={formStyles.label}>
+                    {t("monthlyExpenses.category")}
+                  </label>
+                  <select
+                    id="category"
+                    name="category"
+                    className={formStyles.select}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    value={formik.values.category}
+                  >
+                    <option value="" disabled>
+                      {t("monthlyExpenses.categoryDefault")}
+                    </option>
+                    <option value="Housing">
+                      {t("monthlyExpenses.categories.housing")}
+                    </option>
+                    <option value="Food">
+                      {t("monthlyExpenses.categories.food")}
+                    </option>
+                    <option value="Transportation">
+                      {t("monthlyExpenses.categories.transportation")}
+                    </option>
+                    <option value="Lifestyle">
+                      {t("monthlyExpenses.categories.lifestyle")}
+                    </option>
+                    <option value="Health">
+                      {t("monthlyExpenses.categories.health")}
+                    </option>
+                    <option value="Financial">
+                      {t("monthlyExpenses.categories.financial")}
+                    </option>
+                    <option value="Savings">
+                      {t("monthlyExpenses.categories.savings")}
+                    </option>
+                    <option value="Miscellaneous">
+                      {t("monthlyExpenses.categories.misc")}
+                    </option>
+                  </select>
+                  {formik.touched.category && formik.errors.category && (
+                    <div className={formStyles.fieldError}>
+                      {formik.errors.category}
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+
+            {(isTransfer || isRedeem) && (
+              <div className={formStyles.formGroup}>
+                <label htmlFor="reason" className={formStyles.label}>
+                  {t("wealth.common.reason")}
+                </label>
+                <input
+                  id="reason"
+                  name="reason"
+                  className={formStyles.input}
+                  placeholder={t("wealth.common.reasonPlaceholder")}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  value={formik.values.reason}
+                />
+                {formik.touched.reason && formik.errors.reason && (
+                  <div className={formStyles.fieldError}>
+                    {formik.errors.reason}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className={formStyles.formGroup}>
+              <label htmlFor="transactionDate" className={formStyles.label}>
+                {t("wealth.transferForm.transactionDate")}
+              </label>
+              <input
+                id="transactionDate"
+                name="transactionDate"
+                className={formStyles.input}
+                type="date"
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                value={formik.values.transactionDate}
+              />
+              {formik.touched.transactionDate &&
+                formik.errors.transactionDate && (
+                  <div className={formStyles.fieldError}>
+                    {formik.errors.transactionDate}
+                  </div>
+                )}
+            </div>
+
+            <div className={formStyles.formGroup}>
+              <label htmlFor="pin" className={formStyles.label}>
+                {t("wealth.common.pin")}
+              </label>
+              <input
+                id="pin"
+                name="pin"
+                className={formStyles.input}
+                type="password"
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                value={formik.values.pin}
+              />
+              {formik.touched.pin && formik.errors.pin && (
+                <div className={formStyles.fieldError}>{formik.errors.pin}</div>
+              )}
+            </div>
+
+            <div className={formStyles.actionRow}>
+              <button type="submit" className={formStyles.primaryBtn}>
+                {isTransfer
+                  ? t("wealth.transferForm.transferButton")
+                  : isRedeem
+                    ? t("wealth.transferForm.redeemButton")
+                    : isMakeTransaction
+                      ? t("wealth.transferForm.makeTransactionButton")
+                      : t("wealth.transferForm.submitButton")}
+              </button>
+              {isRedeem && (
+                <button
+                  className={formStyles.advisorBtn}
+                  type="button"
+                  onClick={handleAskHisaab}
+                  disabled={hisaabLoading}
+                >
+                  {hisaabLoading
+                    ? t("common.reviewing")
+                    : t("wealth.hisaab.askBefore")}
+                </button>
+              )}
+            </div>
+          </form>
+        </div>
+
+        <HisaabAdvisorPanel
+          loading={hisaabLoading}
+          error={hisaabError}
+          answer={answer}
+        />
       </div>
-
-      {hisaabLoading && (
-        <div className="hisaab-loader">
-          <p>Hisaab is reviewing your transaction</p>
-          <div className="hisaab-line"></div>
-        </div>
-      )}
-
-      {hisaabError && (
-        <div
-          className="form-banner form-banner-error"
-          style={{ maxWidth: "600px", margin: "16px auto" }}
-        >
-          {hisaabError}
-        </div>
-      )}
-
-      {!hisaabLoading && answer && (
-        <div className="text">
-          <p>
-            <strong>Decision:</strong> {answer.decision}
-          </p>
-          <p>
-            <strong>Risk:</strong> {answer.risk}
-          </p>
-          <p>
-            <strong>Reason:</strong> {answer.reason}
-          </p>
-          {answer.impact && (
-            <p>
-              <strong>Impact:</strong> {answer.impact}
-            </p>
-          )}
-          <p>
-            <strong>Alternative:</strong> {answer.alternative}
-          </p>
-        </div>
-      )}
     </div>
   );
 }

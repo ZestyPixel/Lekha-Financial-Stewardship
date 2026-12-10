@@ -1,11 +1,14 @@
-import "./LandingPage.css";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/useAuth";
+import styles from "./LandingPage.module.css";
+import formStyles from "../../styles/forms.module.css";
 
 export default function LandingPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [demoError, setDemoError] = useState("");
   const [demoLoading, setDemoLoading] = useState(false);
 
@@ -25,45 +28,40 @@ export default function LandingPage() {
   }
 
   return (
-    <div className="body-landing-page">
-      <div className="header-landing-page">
-        <p className="texts">Welcome To Lekha !</p>
+    <div className={styles.page}>
+      <div className={styles.header}>
+        <p className={styles.headerTitle}>{t("landing.welcome")}</p>
       </div>
+
       {demoError && (
-        <div
-          className="form-banner form-banner-error"
-          style={{ maxWidth: "420px", margin: "0 auto 1rem" }}
-        >
-          {demoError}
+        <div className={styles.errorWrap}>
+          <div className={`${formStyles.banner} ${formStyles.bannerError}`}>
+            {demoError}
+          </div>
         </div>
       )}
-      <div className="container">
-        <div>
-          <Link to="/login">
-            <button className="sign-Up" type="button">
-              <span>Login</span>
-            </button>
-          </Link>
-        </div>
-        <div>
-          <button
-            className="demo"
-            type="button"
-            onClick={handleDemoLogin}
-            disabled={demoLoading}
-          >
-            <span className="text-demo">
-              {demoLoading ? "Signing in..." : "Use Demo Account"}
-            </span>
+
+      <div className={styles.buttonRow}>
+        <Link to="/login">
+          <button className={styles.outlineBtn} type="button">
+            {t("landing.login")}
           </button>
-        </div>
-        <div>
-          <Link to="/signUpForm">
-            <button className="sign-Up" type="button">
-              <span>Sign Up</span>
-            </button>
-          </Link>
-        </div>
+        </Link>
+
+        <button
+          className={styles.demoBtn}
+          type="button"
+          onClick={handleDemoLogin}
+          disabled={demoLoading}
+        >
+          {demoLoading ? t("common.signingIn") : t("landing.demoAccount")}
+        </button>
+
+        <Link to="/signUpForm">
+          <button className={styles.outlineBtn} type="button">
+            {t("landing.signUp")}
+          </button>
+        </Link>
       </div>
     </div>
   );

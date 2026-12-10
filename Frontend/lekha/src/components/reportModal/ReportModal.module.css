@@ -1,0 +1,105 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.58);
+  z-index: 1200;
+}
+
+.modalBox {
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  border-radius: var(--radius-lg);
+  padding: 28px 26px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  text-align: center;
+  border: 2px solid var(--color-brand);
+  box-shadow: var(--shadow-lg);
+}
+
+.modalBox h3 {
+  margin: 0 0 10px;
+  font-size: 1.4rem;
+  color: var(--color-text-primary);
+}
+
+.modalBox p {
+  margin: 0 0 14px;
+  font-size: 0.95rem;
+  color: var(--color-text-secondary);
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  margin: 12px auto 16px;
+  border: 3px solid var(--color-border-strong);
+  border-top-color: var(--color-brand);
+  border-radius: 50%;
+  animation: reportSpin 0.8s linear infinite;
+}
+
+@keyframes reportSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.textarea {
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--color-text-primary);
+  background-color: var(--color-input-bg);
+  border: 1.5px solid var(--color-input-border);
+  border-radius: var(--radius-md);
+  resize: vertical;
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: #0040ff;
+  box-shadow: 0 0 0 3px rgba(0, 64, 255, 0.16);
+}
+
+.primaryBtn {
+  margin-top: 14px;
+  padding: 10px 22px;
+  background-color: #0033cc;
+  color: #ffffff;
+  font-weight: 700;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    opacity var(--transition-fast);
+}
+
+.primaryBtn:hover:not(:disabled) {
+  background-color: #002699;
+}
+
+.primaryBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.closeBtn {
+  display: block;
+  margin: 16px auto 0;
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}

@@ -7,8 +7,10 @@ import {
   ResponsiveContainer,
   Label,
 } from "recharts";
-import "./PieChartCard.css";
 import { useTranslation } from "react-i18next";
+import { getNumberLocale } from "../../../utils/functions";
+import cardStyles from "../../../styles/cards.module.css";
+import styles from "./PieChartCard.module.css";
 
 const COLORS = [
   "#39FF14",
@@ -19,22 +21,15 @@ const COLORS = [
   "#a855f7",
 ];
 
-const localeMap = {
-  en: "en-IN",
-  hi: "hi-IN",
-  bn: "bn-IN-u-nu-beng",
-  mr: "mr-IN-u-nu-deva",
-};
-
 const CustomTooltip = ({ active, payload }) => {
   const { i18n } = useTranslation("translation", { keyPrefix: "dashboard" });
-  const locale = localeMap[i18n.language] || "en-IN";
+  const locale = getNumberLocale(i18n.resolvedLanguage || i18n.language);
   if (active && payload && payload.length) {
     const { name, value } = payload[0];
     return (
-      <div className="pie-tooltip">
-        <p className="pie-tooltip-label">{name}</p>
-        <p className="pie-tooltip-value">
+      <div className={styles.tooltip}>
+        <p className={styles.tooltipLabel}>{name}</p>
+        <p className={styles.tooltipValue}>
           ₹{new Intl.NumberFormat(locale).format(value)}
         </p>
       </div>
@@ -54,21 +49,23 @@ export default function PieChartCard({ Data = [] }) {
 
   const total = chartData.reduce((sum, d) => sum + d.value, 0);
 
-  const locale = localeMap[i18n.language] || "en-IN";
+  const locale = getNumberLocale(i18n.resolvedLanguage || i18n.language);
   const formattedTotal = new Intl.NumberFormat(locale).format(total);
 
   return (
-    <div className="pie card">
-      <div className="heading-networth">{t("netWorth")}</div>
+    <div
+      className={`${cardStyles.blueCard} ${cardStyles.blueCardFixed} ${styles.chartCard}`}
+    >
+      <div className={styles.heading}>{t("netWorth")}</div>
 
-      <ResponsiveContainer width="100%" height={190}>
+      <ResponsiveContainer width="100%" height={175}>
         <PieChart>
           <Pie
             data={chartData}
             cx="40%"
-            cy="42%"
-            innerRadius="70%"
-            outerRadius="89%"
+            cy="46%"
+            innerRadius="68%"
+            outerRadius="88%"
             paddingAngle={5}
             dataKey="value"
           >
@@ -82,17 +79,17 @@ export default function PieChartCard({ Data = [] }) {
                       y={cy - 2}
                       textAnchor="middle"
                       fill="white"
-                      fontSize={20}
+                      fontSize={18}
                       fontWeight={600}
                     >
                       {t("total")}
                     </text>
                     <text
                       x={cx + 1}
-                      y={cy + 22}
+                      y={cy + 20}
                       textAnchor="middle"
                       fill="white"
-                      fontSize={18}
+                      fontSize={16}
                       fontWeight={700}
                     >
                       ₹{formattedTotal}
@@ -111,11 +108,13 @@ export default function PieChartCard({ Data = [] }) {
             align="left"
             verticalAlign="left"
             iconType="circle"
-            formatter={(value) => <span className="legend-label">{value}</span>}
+            formatter={(value) => (
+              <span className={styles.legendLabel}>{value}</span>
+            )}
             wrapperStyle={{
               marginLeft: "5px",
               paddingLeft: "0px",
-              marginTop: "20px",
+              marginTop: "12px",
             }}
           />
         </PieChart>

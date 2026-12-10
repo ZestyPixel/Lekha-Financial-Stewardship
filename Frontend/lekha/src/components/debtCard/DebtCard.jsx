@@ -1,5 +1,6 @@
 import { formatCurrency } from "../../utils/functions";
 import { useTranslation } from "react-i18next";
+import cardStyles from "../../styles/cards.module.css";
 
 export default function DebtCard({
   id,
@@ -13,45 +14,53 @@ export default function DebtCard({
   onDelete,
   busy = false,
 }) {
-  const { t } = useTranslation("translation", { keyPrefix: "debt" });
+  const { t, i18n } = useTranslation();
+  const lang = i18n.resolvedLanguage || i18n.language;
+
   return (
-    <div className="Total-expenses-trans card-trans card crud-card">
+    <div className={cardStyles.blueCard}>
       <div>
-        <div className="heading-trans">{Name}</div>
-        <p className="Total-expense-amount-trans">
-          {t("totalAmount")} {formatCurrency(Total)} <br />
-          {t("remainingBalance")} {formatCurrency(Remaining)} <br />
-          {t("monthlyEmi")} {formatCurrency(EMI)} <br />
-          {t("paidOff")} {Progress}%
+        <div className={cardStyles.cardHeading}>{Name}</div>
+        <p className={cardStyles.cardBody}>
+          {t("cards.debt.totalAmount")} {formatCurrency(Total, lang)} <br />
+          {t("cards.debt.remainingBalance")} {formatCurrency(Remaining, lang)}{" "}
+          <br />
+          {t("cards.debt.monthlyEmi")} {formatCurrency(EMI, lang)} <br />
+          {t("cards.debt.paidOff")} {Progress}%
         </p>
       </div>
       {id && (
-        <div className="crud-card-actions">
+        <div className={cardStyles.cardActions}>
           {Number(Remaining) > 0 && (
             <button
               type="button"
-              className="crud-btn crud-btn-success"
+              className={`${cardStyles.cardBtn} ${cardStyles.cardBtnSuccess}`}
               onClick={onPayEmi}
               disabled={busy}
             >
-              Pay EMI ({formatCurrency(Math.min(Number(EMI) || 0, Number(Remaining) || 0))})
+              {t("debt.payEmi")} (
+              {formatCurrency(
+                Math.min(Number(EMI) || 0, Number(Remaining) || 0),
+                lang,
+              )}
+              )
             </button>
           )}
           <button
             type="button"
-            className="crud-btn"
+            className={cardStyles.cardBtn}
             onClick={onEdit}
             disabled={busy}
           >
-            Edit
+            {t("common.edit")}
           </button>
           <button
             type="button"
-            className="crud-btn crud-btn-danger"
+            className={`${cardStyles.cardBtn} ${cardStyles.cardBtnDanger}`}
             onClick={onDelete}
             disabled={busy}
           >
-            Delete
+            {t("common.delete")}
           </button>
         </div>
       )}

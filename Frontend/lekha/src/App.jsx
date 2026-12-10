@@ -1,7 +1,8 @@
-import "./App.css";
+import styles from "./App.module.css";
 import LoginForm from "./pages/login/LoginForm";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AnimatePresence } from "framer-motion"; //motion
 import PageWrapper from "./utils/PageWrapper";
 import Navbar from "./components/layout/navbar/NavBar";
@@ -32,6 +33,7 @@ import LandingPage from "./pages/landingPage/LandingPage";
 // The key prop on Routes ensures that the animation runs whenever the route changes.
 function AnimatedRoutes() {
   const location = useLocation();
+  const { t } = useTranslation();
 
   return (
     <AnimatePresence mode="wait">
@@ -176,7 +178,7 @@ function AnimatedRoutes() {
           element={
             <ProtectedRoute>
               <PageWrapper>
-                <div>Page not found</div>
+                <div>{t("app.pageNotFound")}</div>
               </PageWrapper>
             </ProtectedRoute>
           }
@@ -212,8 +214,8 @@ function App() {
               <Route
                 path="/*"
                 element={
-                  <div className="app">
-                    <header className="app-header">
+                  <div className={styles.app}>
+                    <header className={styles.appHeader}>
                       <Navbar
                         onToggleSidebar={toggleSidebar}
                         onCloseSidebar={closeSidebar}
@@ -224,13 +226,17 @@ function App() {
                     <ChatBot />
 
                     <main
-                      className={`app-main ${sidebarOpen ? "sidebar-open" : ""}`}
+                      className={`${styles.appMain} ${
+                        sidebarOpen ? styles.sidebarOpen : ""
+                      }`}
                     >
                       <AnimatedRoutes />
                     </main>
 
                     <footer
-                      className={`app-footer ${sidebarOpen ? "sidebar-open" : ""}`}
+                      className={`${styles.appFooter} ${
+                        sidebarOpen ? styles.sidebarOpen : ""
+                      }`}
                     >
                       <Footer />
                     </footer>

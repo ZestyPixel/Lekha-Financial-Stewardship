@@ -1,0 +1,160 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 76px;
+  padding: 0 20px;
+  width: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  background-color: var(--color-bg-chrome);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  min-width: 120px;
+}
+
+.middle {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-brand);
+  font-family: "Impact", "Arial Black", sans-serif;
+  font-size: 2.2rem;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  min-width: 120px;
+}
+
+.iconBtn {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-primary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.iconBtn:hover {
+  background-color: var(--color-hover-subtle);
+}
+
+.tooltip {
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background-color: var(--tooltip-bg);
+  color: var(--tooltip-text);
+  box-shadow: var(--shadow-sm);
+  transition: opacity var(--transition-fast);
+  z-index: 1010;
+}
+
+.iconBtn:hover .tooltip {
+  opacity: 1;
+}
+
+.langSwitcher {
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-brand);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-brand);
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.langSwitcher:hover {
+  background-color: #0033cc;
+  color: #ffffff;
+}
+
+.logoutBtn {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--color-brand);
+  font-size: 0.92rem;
+  font-weight: 700;
+  background-color: var(--color-surface);
+  color: #dc2626;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+:global(.dark-theme) .logoutBtn {
+  color: #f87171;
+}
+
+.logoutBtn:hover {
+  background-color: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .header {
+    padding: 0 10px;
+    height: 68px;
+  }
+
+  .left,
+  .right {
+    min-width: auto;
+    gap: 8px;
+  }
+
+  .title {
+    font-size: 1.65rem;
+  }
+
+  .langSwitcher {
+    padding: 4px 8px;
+    font-size: 0.85rem;
+  }
+
+  .logoutBtn {
+    padding: 0 10px;
+    font-size: 0.82rem;
+    height: 34px;
+  }
+}

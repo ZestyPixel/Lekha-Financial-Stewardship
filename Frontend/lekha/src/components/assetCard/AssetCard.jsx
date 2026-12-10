@@ -1,4 +1,6 @@
+import { useTranslation } from "react-i18next";
 import { formatCurrency } from "../../utils/functions";
+import cardStyles from "../../styles/cards.module.css";
 
 export default function AssetCard({
   id,
@@ -9,32 +11,37 @@ export default function AssetCard({
   onDelete,
   busy = false,
 }) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.resolvedLanguage || i18n.language;
+
   return (
-    <div className="Total-expenses-trans card-trans crud-card">
+    <div className={cardStyles.blueCard}>
       <div>
-        <div className="heading-trans">{Type}</div>
-        <p className="Total-expense-amount-trans">
-          Value : {formatCurrency(Value)} <br />
-          Held By : {HeldBy || "—"}
+        <div className={cardStyles.cardHeading}>
+          {t(`dashboard.${Type}`, { defaultValue: Type })}
+        </div>
+        <p className={cardStyles.cardBody}>
+          {t("cards.asset.value")} {formatCurrency(Value, lang)} <br />
+          {t("cards.asset.heldBy")} {HeldBy || "—"}
         </p>
       </div>
       {id && (
-        <div className="crud-card-actions">
+        <div className={cardStyles.cardActions}>
           <button
             type="button"
-            className="crud-btn"
+            className={cardStyles.cardBtn}
             onClick={onEdit}
             disabled={busy}
           >
-            Edit
+            {t("common.edit")}
           </button>
           <button
             type="button"
-            className="crud-btn crud-btn-danger"
+            className={`${cardStyles.cardBtn} ${cardStyles.cardBtnDanger}`}
             onClick={onDelete}
             disabled={busy}
           >
-            Delete
+            {t("common.delete")}
           </button>
         </div>
       )}

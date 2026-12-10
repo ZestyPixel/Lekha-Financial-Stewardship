@@ -1,34 +1,34 @@
-import "./LoginPage.css";
 import { useFormik } from "formik";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/useAuth";
 import { useEffect, useState } from "react";
+import formStyles from "../../styles/forms.module.css";
 
 export default function LoginForm() {
+  const { t } = useTranslation();
+
   const validate = (values) => {
     const errors = {};
     if (!values.email) {
-      errors.email = "Required";
+      errors.email = t("validation.required");
     } else if (
       !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email.trim())
     ) {
-      errors.email = "Invalid email address";
+      errors.email = t("validation.invalidEmail");
     }
 
     if (!values.password) {
-      errors.password = "Required";
+      errors.password = t("validation.required");
     } else if (values.password.length > 128) {
-      errors.password = "Must be 128 characters or less";
+      errors.password = t("validation.maxChars128");
     }
 
     return errors;
   };
 
   useEffect(() => {
-    window.scroll({
-      top: 40,
-      behavior: "smooth",
-    });
+    window.scroll({ top: 0, behavior: "smooth" });
   }, []);
 
   const navigate = useNavigate();
@@ -86,49 +86,50 @@ export default function LoginForm() {
 
   if (otpEmail) {
     return (
-      <div className="box">
-        <div className="login-title">Verify It&apos;s You</div>
-        <form className="login-box" onSubmit={handleVerifyOtp}>
-          <p style={{ textAlign: "center", marginBottom: "1rem" }}>
-            We&apos;ve emailed a code to <b>{otpEmail}</b>
+      <div className={formStyles.formCard}>
+        <h1 className={formStyles.formTitle}>{t("login.otp.title")}</h1>
+        <form className={formStyles.form} onSubmit={handleVerifyOtp}>
+          <p style={{ textAlign: "center", margin: "0 0 16px" }}>
+            {t("login.otp.message")} <b>{otpEmail}</b>
           </p>
-          <div className="form-group">
-            <label htmlFor="otp" className="email-and-password">
-              Verification Code:
+          <div className={formStyles.formGroup}>
+            <label htmlFor="otp" className={formStyles.label}>
+              {t("login.otp.label")}
             </label>
             <input
               id="otp"
               name="otp"
-              className="email-bar"
+              className={formStyles.input}
               type="text"
               inputMode="numeric"
               maxLength={6}
-              placeholder="6-digit code"
+              placeholder={t("login.otp.placeholder")}
               value={otp}
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
               autoFocus
             />
-            {otpError ? <div className="error">{otpError}</div> : null}
+            {otpError ? (
+              <div className={formStyles.fieldError}>{otpError}</div>
+            ) : null}
           </div>
           <button
-            className="sign-in-in"
+            className={formStyles.primaryBtn}
             type="submit"
             disabled={verifying || otp.length !== 6}
           >
-            {verifying ? "Verifying..." : "VERIFY"}
+            {verifying ? t("login.otp.verifying") : t("login.otp.verifyButton")}
           </button>
-          <div className="forgot">
+          <div className={formStyles.authFooter}>
             <p>
               <span
-                className="user-pass"
-                style={{ cursor: "pointer" }}
+                className={formStyles.authLink}
                 onClick={() => {
                   setOtpEmail(null);
                   setOtp("");
                   setOtpError("");
                 }}
               >
-                Back to login
+                {t("login.otp.backToLogin")}
               </span>
             </p>
           </div>
@@ -138,74 +139,81 @@ export default function LoginForm() {
   }
 
   return (
-    <div className="box">
-      <div className="login-title">Login</div>
-      <form className="login-box" onSubmit={formik.handleSubmit}>
+    <div className={formStyles.formCard}>
+      <h1 className={formStyles.formTitle}>{t("login.title")}</h1>
+      <form className={formStyles.form} onSubmit={formik.handleSubmit}>
         {loginError && (
-          <div className="form-banner form-banner-error">{loginError}</div>
+          <div className={`${formStyles.banner} ${formStyles.bannerError}`}>
+            {loginError}
+          </div>
         )}
 
-        <div className="form-group">
-          <label htmlFor="email" className="email-and-password">
-            Email:
+        <div className={formStyles.formGroup}>
+          <label htmlFor="email" className={formStyles.label}>
+            {t("login.email")}
           </label>
           <input
             id="email"
             name="email"
-            className="email-bar"
+            className={formStyles.input}
             type="email"
-            placeholder="Enter email"
+            placeholder={t("login.emailPlaceholder")}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
             value={formik.values.email}
           />
           {formik.touched.email && formik.errors.email ? (
-            <div className="error">{formik.errors.email}</div>
+            <div className={formStyles.fieldError}>{formik.errors.email}</div>
           ) : null}
         </div>
 
-        <div className="form-group">
-          <label htmlFor="password" className="email-and-password">
-            Password:
+        <div className={formStyles.formGroup}>
+          <label htmlFor="password" className={formStyles.label}>
+            {t("login.password")}
           </label>
           <input
             id="password"
             name="password"
-            className="email-bar"
+            className={formStyles.input}
             type={showPassword ? "text" : "password"}
-            placeholder="Enter password"
+            placeholder={t("login.passwordPlaceholder")}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
             value={formik.values.password}
           />
           {formik.touched.password && formik.errors.password ? (
-            <div className="error">{formik.errors.password}</div>
+            <div className={formStyles.fieldError}>
+              {formik.errors.password}
+            </div>
           ) : null}
         </div>
 
-        <div className="show-password">
+        <div className={formStyles.checkboxRow}>
           <input
+            className={formStyles.checkbox}
             type="checkbox"
             id="show-pass"
             checked={showPassword}
             onChange={(e) => setShowPassword(e.target.checked)}
           />
-          <label htmlFor="show-pass"> Show Password</label>
+          <label htmlFor="show-pass">{t("login.showPassword")}</label>
         </div>
 
         <button
           type="submit"
-          className="sign-in-in"
+          className={formStyles.primaryBtn}
           disabled={formik.isSubmitting}
         >
-          {formik.isSubmitting ? "SIGNING IN..." : "SIGN IN"}
+          {formik.isSubmitting ? t("common.signingIn") : t("login.submitButton")}
         </button>
 
-        <div className="forgot">
+        <div className={formStyles.authFooter}>
           <Link to="/signUpForm">
             <p>
-              Don&apos;t have an account?{" "}
-              <span className="sign-up-link">Sign Up</span>
+              {t("login.noAccount")}{" "}
+              <span className={formStyles.authLink}>
+                {t("login.signUpLink")}
+              </span>
             </p>
           </Link>
         </div>

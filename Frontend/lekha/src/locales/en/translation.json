@@ -4,14 +4,13 @@
     "pageNotFound": "Page not found",
     "loading": "Loading..."
   },
-
   "landing": {
     "welcome": "Welcome To Lekha !",
     "logout": "Log Out",
     "demoAccount": "Use Demo Account",
-    "signUp": "Sign Up"
+    "signUp": "Sign Up",
+    "login": "Login"
   },
-
   "login": {
     "title": "Login",
     "email": "Email:",
@@ -33,7 +32,6 @@
       "backToLogin": "Back to login"
     }
   },
-
   "signup": {
     "title": "Sign Up",
     "name": "Name:",
@@ -47,9 +45,9 @@
     "rememberMe": "Remember Me",
     "hasAccount": "Already have an account?",
     "loginLink": "Login",
-    "submitButton": "SIGN UP"
+    "submitButton": "SIGN UP",
+    "showPassword": "Show Password"
   },
-
   "validation": {
     "required": "Required",
     "invalidEmail": "Invalid email address",
@@ -64,9 +62,17 @@
     "cannotExceedTotal": "Cannot exceed total amount",
     "emiGreaterThanZero": "EMI must be greater than 0",
     "requiredForTransfers": "Required for transfers",
-    "enterValidGrams": "Enter valid grams"
+    "enterValidGrams": "Enter valid grams",
+    "minChars6": "Password must be at least 6 characters",
+    "maxChars80": "Must be 80 characters or less",
+    "maxChars128": "Must be 128 characters or less",
+    "maxChars150": "Must be 150 characters or less",
+    "maxChars200": "Must be 200 characters or less",
+    "selectAssetType": "Please select an asset type",
+    "selectCategory": "Please select a category",
+    "selectInvestment": "Please select an investment to redeem",
+    "enterValidAge": "Enter a valid age"
   },
-
   "dashboard": {
     "financialHealthScore": "Financial Health Score",
     "manageWealth": "Manage Wealth",
@@ -119,32 +125,44 @@
       "contact": "Contact",
       "blog": "Blog",
       "contactUs": "Contact Us",
-      "address": "221B Baker Street, London, NW1",
+      "address": "Lekha Financial Stewardship — Personal Wealth & Security",
       "policy": "Policy",
       "cookiePolicy": "Cookie Policy",
       "returnPolicy": "Return Policy",
       "securityPolicy": "Security Policy",
       "copyright": "©Copyright All rights reserved"
-    }
+    },
+    "Gold": "Gold",
+    "Flagged": "Flagged",
+    "Fake-Success": "Completed",
+    "critical": "Critical",
+    "noTransactionsYet": "No transactions yet",
+    "manageWealthDefault": "Click to manage lumpsum investments, SIPs, and transfers."
   },
-
   "netWorth": {
     "title": "Add Asset",
     "assetType": "Asset Type:",
     "assetValue": "Asset Value:",
     "holdingInstitution": "Holding Institution:",
     "assetTypePlaceholder": "Enter asset type (Ex- Gold, Money, etc)",
-    "assetValuePlaceholder": "Enter asset value (Ex- 20000)",
-    "holdingPlaceholder": "Enter asset holder (Ex- Bank, Personal, etc)",
-    "submitButton": "Add Asset"
+    "assetValuePlaceholder": "Enter asset value (Ex: 20000)",
+    "holdingPlaceholder": "Ex: HDFC Bank, Zerodha, Personal",
+    "submitButton": "Add Asset",
+    "updateTitle": "Update Asset",
+    "updatedValue": "Updated Value (₹):",
+    "amountToAdd": "Amount to Add (₹):",
+    "selectAssetType": "Select asset type",
+    "empty": "No assets recorded yet. Add your first asset below.",
+    "addedSuccess": "Asset added successfully.",
+    "updatedSuccess": "Asset updated successfully.",
+    "deletedSuccess": "Asset deleted."
   },
-
   "monthlyExpenses": {
     "title": "Track Expense",
     "amount": "Amount:",
     "description": "Description:",
     "category": "Expense Category:",
-    "amountPlaceholder": "Enter asset value (Ex- 20000)",
+    "amountPlaceholder": "Enter expense amount (Ex: 500)",
     "descriptionPlaceholder": "Ex: Chai Garam, Mall",
     "categoryDefault": "Select a category",
     "categories": {
@@ -157,9 +175,15 @@
       "savings": "Savings & Investments",
       "misc": "Miscellaneous"
     },
-    "submitButton": "Track Expense"
+    "submitButton": "Track Expense",
+    "overviewTitle": "Expenses",
+    "noExpensesMonth": "No expenses recorded for this month yet.",
+    "tableDate": "Date",
+    "tableCategory": "Category",
+    "tableDescription": "Description",
+    "tableAmount": "Amount",
+    "recordedSuccess": "Expense recorded and deducted from Bank Account."
   },
-
   "wealth": {
     "lumpsum": "Lumpsum Investment",
     "sip": "Systematic Investment Plan (SIP)",
@@ -188,7 +212,13 @@
       "decision": "Decision:",
       "risk": "Risk:",
       "reason": "Reason:",
-      "alternative": "Alternative:"
+      "alternative": "Alternative:",
+      "verdictTitle": "Hisaab Gatekeeper Verdict",
+      "riskSuffix": "RISK",
+      "riskLevel": "Risk Level:",
+      "analysis": "Analysis:",
+      "impact": "Post-Transaction Impact:",
+      "fillFieldsError": "Please fill in the required fields and amount before asking Hisaab."
     },
     "lumpsumForm": {
       "title": "Lumpsum Investment",
@@ -196,7 +226,12 @@
       "purchaseDate": "Purchase Date:",
       "amountPlaceholder": "Enter amount (Ex: 50000)",
       "fundNamePlaceholder": "Ex: Axis Bluechip Fund, Reliance, SGB",
-      "submitButton": "Invest Lumpsum"
+      "submitButton": "Invest Lumpsum",
+      "tableTitle": "Your Lumpsum Investments",
+      "invested": "Invested",
+      "units": "Units",
+      "currentValue": "Current Value",
+      "returns": "Returns"
     },
     "sipForm": {
       "title": "Setup SIP",
@@ -209,7 +244,13 @@
       "dateSuffixNd": "nd of every month",
       "dateSuffixRd": "rd of every month",
       "dateSuffixTh": "th of every month",
-      "submitButton": "Start SIP"
+      "submitButton": "Start SIP",
+      "tableTitle": "Your SIPs",
+      "monthly": "Monthly",
+      "sipDateCol": "SIP Date",
+      "started": "Started",
+      "statusUpdated": "SIP status updated.",
+      "deleted": "SIP deleted."
     },
     "transferForm": {
       "title": "Transfer / Withdraw",
@@ -244,10 +285,18 @@
       "transactionDate": "Transaction Date:",
       "transferButton": "Transfer Funds",
       "redeemButton": "Redeem Asset",
-      "submitButton": "Submit"
+      "submitButton": "Submit",
+      "makeTransaction": "Make Transaction",
+      "makeTransactionButton": "Make Transaction",
+      "noActiveInvestments": "No active investments to redeem from. Make a lumpsum investment first.",
+      "available": "available"
+    },
+    "cards": {
+      "lumpsumDesc": "Invest a lumpsum amount to grow your wealth over the long term.",
+      "sipDesc": "Invest a fixed amount every month to benefit from disciplined investing.",
+      "transferDesc": "Move money between accounts or withdraw your investment proceeds instantly."
     }
   },
-
   "debt": {
     "title": "Add Debt",
     "debtName": "Debt Name:",
@@ -259,9 +308,16 @@
     "remainingPlaceholder": "Ex: 350000",
     "emiPlaceholder": "Ex: 15000",
     "submitButton": "Add Debt",
-    "paidOff": "Paid Off:"
+    "paidOff": "Paid Off:",
+    "updateTitle": "Update Debt",
+    "saveChanges": "Save Debt Changes",
+    "payEmi": "Pay EMI",
+    "empty": "No active debts recorded.",
+    "addedSuccess": "Debt added successfully.",
+    "updatedSuccess": "Debt updated successfully.",
+    "deletedSuccess": "Debt deleted.",
+    "emiPaidSuccess": "Recorded EMI payment."
   },
-
   "goals": {
     "title": "Set Financial Goal",
     "goalName": "Goal Name:",
@@ -277,9 +333,15 @@
       "medium": "Medium",
       "low": "Low"
     },
-    "submitButton": "Set Goal"
+    "submitButton": "Set Goal",
+    "updateTitle": "Update Financial Goal",
+    "saveChanges": "Save Goal Changes",
+    "editProgress": "Edit / Update Progress",
+    "empty": "No financial goals set yet. Create your first goal below.",
+    "addedSuccess": "Goal added successfully.",
+    "updatedSuccess": "Goal updated successfully.",
+    "deletedSuccess": "Goal deleted."
   },
-
   "profile": {
     "title": "Set Monthly Budget",
     "monthlyIncome": "Monthly Income:",
@@ -294,7 +356,7 @@
     "agePlaceholder": "Enter your age",
     "riskProfile": "Risk Profile:",
     "riskProfiles": {
-      "selectType": "Select asset type",
+      "selectType": "Select risk profile",
       "aggressive": "Aggressive",
       "balanced": "Balanced",
       "conservative": "Conservative"
@@ -317,9 +379,11 @@
       "misc": "Misc Budget:",
       "miscPlaceholder": "Enter budget for Misc"
     },
-    "submitButton": "Save"
+    "submitButton": "Save",
+    "duressPin": "Duress PIN (leave blank to keep unchanged):",
+    "duressPinPlaceholder": "Set or update Duress PIN",
+    "savedSuccess": "Profile and monthly budget saved successfully."
   },
-
   "chatbot": {
     "askHisaab": "Ask Hisaab",
     "subtitle": "Your Financial Assistant",
@@ -336,7 +400,6 @@
       "investmentsPrompt": "Analyze my investments."
     }
   },
-
   "transactionOtp": {
     "title": "Verify to Continue",
     "message": "We've emailed a verification code to confirm this transaction.",
@@ -345,7 +408,6 @@
     "verifyButton": "Verify",
     "cancelButton": "Cancel"
   },
-
   "cards": {
     "asset": {
       "value": "Value :",
@@ -361,11 +423,83 @@
       "targetAmount": "Target Amount :",
       "deadline": "Deadline :",
       "progress": "Progress :",
-      "priority": "Priority :"
+      "priority": "Priority :",
+      "saved": "Saved :"
     },
     "transaction": {
       "amount": "Amount :",
-      "date": "Date :"
+      "date": "Date :",
+      "note": "Note :",
+      "status": "Status :",
+      "reportButton": "Report Transaction",
+      "reportTooltip": "Report Transaction As Fraud",
+      "empty": "No transactions recorded yet.",
+      "loading": "Loading transactions..."
     }
+  },
+  "common": {
+    "edit": "Edit",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "cancelEdit": "Cancel Edit",
+    "saveChanges": "Save Changes",
+    "saving": "Saving...",
+    "loading": "Loading...",
+    "signingIn": "Signing in...",
+    "creatingAccount": "Creating account...",
+    "recording": "Recording...",
+    "reviewing": "Reviewing...",
+    "actions": "Actions",
+    "status": "Status",
+    "date": "Date",
+    "type": "Type",
+    "total": "Total",
+    "pause": "Pause",
+    "resume": "Resume",
+    "stop": "Stop"
+  },
+  "sidebar": {
+    "home": "Home",
+    "goals": "Goals",
+    "debt": "Debt",
+    "darkMode": "Dark Mode",
+    "lightMode": "Light Mode"
+  },
+  "summary": {
+    "netWorth": "Net Worth",
+    "bankBalance": "Bank Balance",
+    "investedAssets": "Invested Assets",
+    "totalDebt": "Total Debt",
+    "monthlySurplus": "Monthly Surplus (SIP)",
+    "savingsRate": "Savings Rate",
+    "emergencyBuffer": "Emergency Buffer",
+    "monthsShort": "mo",
+    "cashflowBreakdown": "Cashflow Breakdown",
+    "monthlyIncome": "Monthly Income:",
+    "expenses": "Expenses:",
+    "monthlyEmi": "Monthly EMI:",
+    "activeDebts": "Active Debts",
+    "debtFree": "✓ 100% Debt Free",
+    "emiShort": "EMI",
+    "goalsTargets": "Goals & Targets",
+    "noActiveGoals": "No active goals",
+    "of": "of"
+  },
+  "healthScorePage": {
+    "calculating": "Calculating your financial health score...",
+    "empty": "Complete your profile, assets, or expenses to see your detailed health score breakdown."
+  },
+  "reportModal": {
+    "whatHappened": "What Happened?",
+    "instructions": "Briefly describe the incident — how you were contacted, what was shared, or anything else relevant. This will be included in your report.",
+    "placeholder": "e.g. Received a call claiming to be from my bank asking to verify my UPI PIN...",
+    "continueBtn": "Continue",
+    "generating": "Generating your incident report...",
+    "generatedTitle": "Report Generated",
+    "generatedText": "Your fraud incident report is ready. Download it to file a complaint.",
+    "downloadBtn": "Download PDF",
+    "errorTitle": "Something Went Wrong",
+    "errorText": "We couldn't generate your report. Please try again.",
+    "closeBtn": "Close"
   }
 }

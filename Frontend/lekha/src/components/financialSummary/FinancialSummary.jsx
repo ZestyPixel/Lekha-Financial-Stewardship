@@ -1,8 +1,11 @@
+import { useTranslation } from "react-i18next";
 import { useFinance } from "../../context/useFinance";
 import { formatCurrency } from "../../utils/functions";
-import "./FinancialSummary.css";
+import styles from "./FinancialSummary.module.css";
 
 export default function FinancialSummary() {
+  const { t, i18n } = useTranslation("translation", { keyPrefix: "summary" });
+  const lang = i18n.resolvedLanguage || i18n.language;
   const {
     userData,
     assets,
@@ -19,8 +22,12 @@ export default function FinancialSummary() {
   const finances = financesList?.[0] || {};
 
   const isBank = (type) => {
-    const t = (type || "").toLowerCase();
-    return t.includes("bank") || t.includes("account") || t.includes("cash");
+    const lower = (type || "").toLowerCase();
+    return (
+      lower.includes("bank") ||
+      lower.includes("account") ||
+      lower.includes("cash")
+    );
   };
 
   const bankBalance = assets
@@ -78,103 +85,107 @@ export default function FinancialSummary() {
       : "0.0";
 
   return (
-    <div className="wealth-summary-wide">
-      {/* Row 1: High-Density Key Metrics Ribbon */}
-      <div className="summary-ribbon">
-        <div className="ribbon-item hero-item">
-          <span className="ribbon-label">Net Worth</span>
-          <span className="ribbon-val text-primary">
-            {formatCurrency(netWorth)}
+    <div className={styles.summaryCard}>
+      <div className={styles.ribbon}>
+        <div className={styles.ribbonItem}>
+          <span className={styles.ribbonLabel}>{t("netWorth")}</span>
+          <span className={`${styles.ribbonVal} ${styles.heroVal}`}>
+            {formatCurrency(netWorth, lang)}
           </span>
         </div>
 
-        <div className="ribbon-separator" />
+        <div className={styles.separator} />
 
-        <div className="ribbon-item">
-          <span className="ribbon-label">Bank Balance</span>
-          <span className="ribbon-val text-blue">
-            {formatCurrency(bankBalance)}
+        <div className={styles.ribbonItem}>
+          <span className={styles.ribbonLabel}>{t("bankBalance")}</span>
+          <span className={`${styles.ribbonVal} ${styles.textBlue}`}>
+            {formatCurrency(bankBalance, lang)}
           </span>
         </div>
 
-        <div className="ribbon-item">
-          <span className="ribbon-label">Invested Assets</span>
-          <span className="ribbon-val">{formatCurrency(investedAssets)}</span>
-        </div>
-
-        <div className="ribbon-item">
-          <span className="ribbon-label">Total Debt</span>
-          <span className="ribbon-val text-red">
-            {formatCurrency(totalRemainingDebt)}
+        <div className={styles.ribbonItem}>
+          <span className={styles.ribbonLabel}>{t("investedAssets")}</span>
+          <span className={styles.ribbonVal}>
+            {formatCurrency(investedAssets, lang)}
           </span>
         </div>
 
-        <div className="ribbon-separator" />
-
-        <div className="ribbon-item">
-          <span className="ribbon-label">Monthly Surplus (SIP)</span>
-          <span className="ribbon-val text-green">
-            {formatCurrency(monthlySurplus)}
+        <div className={styles.ribbonItem}>
+          <span className={styles.ribbonLabel}>{t("totalDebt")}</span>
+          <span className={`${styles.ribbonVal} ${styles.textRed}`}>
+            {formatCurrency(totalRemainingDebt, lang)}
           </span>
         </div>
 
-        <div className="ribbon-item">
-          <span className="ribbon-label">Savings Rate</span>
-          <span className="ribbon-val">{savingsRatePercent}%</span>
+        <div className={styles.separator} />
+
+        <div className={styles.ribbonItem}>
+          <span className={styles.ribbonLabel}>{t("monthlySurplus")}</span>
+          <span className={`${styles.ribbonVal} ${styles.textGreen}`}>
+            {formatCurrency(monthlySurplus, lang)}
+          </span>
         </div>
 
-        <div className="ribbon-item">
-          <span className="ribbon-label">Emergency Buffer</span>
-          <span className="ribbon-val">{emergencyMonths} mo</span>
+        <div className={styles.ribbonItem}>
+          <span className={styles.ribbonLabel}>{t("savingsRate")}</span>
+          <span className={styles.ribbonVal}>{savingsRatePercent}%</span>
+        </div>
+
+        <div className={styles.ribbonItem}>
+          <span className={styles.ribbonLabel}>{t("emergencyBuffer")}</span>
+          <span className={styles.ribbonVal}>
+            {emergencyMonths} {t("monthsShort")}
+          </span>
         </div>
       </div>
 
-      {/* Row 2: Streamlined 3-Column Overview */}
-      <div className="summary-columns-compact">
-        {/* Col 1: Cashflow */}
-        <div className="compact-col">
-          <div className="compact-header">
-            <span>Cashflow Breakdown</span>
+      <div className={styles.columns}>
+        <div className={styles.col}>
+          <div className={styles.colHeader}>
+            <span>{t("cashflowBreakdown")}</span>
           </div>
-          <div className="compact-body">
-            <div className="compact-row">
-              <span>Monthly Income:</span>
-              <b>{formatCurrency(monthlyIncome)}</b>
+          <div className={styles.colBody}>
+            <div className={styles.row}>
+              <span>{t("monthlyIncome")}</span>
+              <b>{formatCurrency(monthlyIncome, lang)}</b>
             </div>
-            <div className="compact-row">
-              <span>Expenses:</span>
-              <span>{formatCurrency(totalBudgetedExpenses)}</span>
+            <div className={styles.row}>
+              <span>{t("expenses")}</span>
+              <span>{formatCurrency(totalBudgetedExpenses, lang)}</span>
             </div>
-            <div className="compact-row">
-              <span>Monthly EMI:</span>
-              <span className="text-red">
-                {formatCurrency(totalMonthlyEMI)}
+            <div className={styles.row}>
+              <span>{t("monthlyEmi")}</span>
+              <span className={styles.textRed}>
+                {formatCurrency(totalMonthlyEMI, lang)}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Col 2: Active Debts */}
-        <div className="compact-col">
-          <div className="compact-header">
-            <span>Active Debts ({debts.length})</span>
+        <div className={styles.col}>
+          <div className={styles.colHeader}>
+            <span>
+              {t("activeDebts")} ({debts.length})
+            </span>
             {debts.length > 0 && (
-              <span className="header-hint text-red">
-                {formatCurrency(totalRemainingDebt)}
+              <span className={`${styles.headerHint} ${styles.textRed}`}>
+                {formatCurrency(totalRemainingDebt, lang)}
               </span>
             )}
           </div>
-          <div className="compact-body">
+          <div className={styles.colBody}>
             {debts.length === 0 ? (
-              <div className="text-green text-sm">✓ 100% Debt Free</div>
+              <div className={`${styles.textGreen} ${styles.textSm}`}>
+                {t("debtFree")}
+              </div>
             ) : (
               debts.map((d, i) => (
-                <div key={d._id || i} className="compact-row">
-                  <span className="item-name">{d.debtName}</span>
-                  <span className="text-red">
-                    {formatCurrency(d.remainingBalance || 0)}{" "}
-                    <small className="text-muted">
-                      (EMI: {formatCurrency(d.monthlyEMI || 0)})
+                <div key={d._id || i} className={styles.row}>
+                  <span className={styles.itemName}>{d.debtName}</span>
+                  <span className={styles.textRed}>
+                    {formatCurrency(d.remainingBalance || 0, lang)}{" "}
+                    <small className={styles.textMuted}>
+                      ({t("emiShort")}: {formatCurrency(d.monthlyEMI || 0, lang)})
                     </small>
                   </span>
                 </div>
@@ -183,24 +194,28 @@ export default function FinancialSummary() {
           </div>
         </div>
 
-        {/* Col 3: Goals */}
-        <div className="compact-col">
-          <div className="compact-header">
-            <span>Goals & Targets ({goals.length})</span>
+        <div className={styles.col}>
+          <div className={styles.colHeader}>
+            <span>
+              {t("goalsTargets")} ({goals.length})
+            </span>
           </div>
-          <div className="compact-body">
+          <div className={styles.colBody}>
             {goals.length === 0 ? (
-              <div className="text-muted text-sm">No active goals</div>
+              <div className={`${styles.textMuted} ${styles.textSm}`}>
+                {t("noActiveGoals")}
+              </div>
             ) : (
               goals.map((g, i) => {
                 const target = Number(g.targetAmount) || 1;
                 const current = Number(g.currentProgress) || 0;
                 const pct = Math.min(Math.round((current / target) * 100), 100);
                 return (
-                  <div key={g._id || i} className="compact-row">
-                    <span className="item-name">{g.goalName}</span>
+                  <div key={g._id || i} className={styles.row}>
+                    <span className={styles.itemName}>{g.goalName}</span>
                     <span>
-                      <b>{pct}%</b> of {formatCurrency(g.targetAmount || 0)}
+                      <b>{pct}%</b> {t("of")}{" "}
+                      {formatCurrency(g.targetAmount || 0, lang)}
                     </span>
                   </div>
                 );

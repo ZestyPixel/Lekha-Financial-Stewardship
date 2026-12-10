@@ -1,6 +1,4 @@
-import "./MonthlyExpenses.css";
 import { useMemo } from "react";
-import { filterCurrentMonthExpenses } from "../../../utils/functions";
 import {
   PieChart,
   Pie,
@@ -11,6 +9,12 @@ import {
   Label,
 } from "recharts";
 import { useTranslation } from "react-i18next";
+import {
+  filterCurrentMonthExpenses,
+  getNumberLocale,
+} from "../../../utils/functions";
+import cardStyles from "../../../styles/cards.module.css";
+import styles from "./MonthlyExpenses.module.css";
 
 const COLORS = [
   "#39FF14",
@@ -21,22 +25,15 @@ const COLORS = [
   "#a855f7",
 ];
 
-const localeMap = {
-  en: "en-IN",
-  hi: "hi-IN-u-nu-deva",
-  bn: "bn-IN-u-nu-beng",
-  mr: "mr-IN-u-nu-deva",
-};
-
 const CustomTooltip = ({ active, payload }) => {
   const { i18n } = useTranslation("translation", { keyPrefix: "dashboard" });
-  const locale = localeMap[i18n.language] || "en-IN";
+  const locale = getNumberLocale(i18n.resolvedLanguage || i18n.language);
   if (active && payload && payload.length) {
     const { name, value } = payload[0];
     return (
-      <div className="pie-tooltip">
-        <p className="pie-tooltip-label">{name}</p>
-        <p className="pie-tooltip-value">
+      <div className={styles.tooltip}>
+        <p className={styles.tooltipLabel}>{name}</p>
+        <p className={styles.tooltipValue}>
           ₹{new Intl.NumberFormat(locale).format(value)}
         </p>
       </div>
@@ -106,7 +103,7 @@ export default function MonthlyExpenses({ Data = [] }) {
     0,
   );
 
-  const locale = localeMap[i18n.language] || "en-IN";
+  const locale = getNumberLocale(i18n.resolvedLanguage || i18n.language);
   const formattedTotal = new Intl.NumberFormat(locale).format(totalWorth);
 
   const chartData = [
@@ -121,8 +118,10 @@ export default function MonthlyExpenses({ Data = [] }) {
   ];
 
   return (
-    <div className="expen-pie card">
-      <ResponsiveContainer width="100%" height={190}>
+    <div
+      className={`${cardStyles.blueCard} ${cardStyles.blueCardFixed} ${styles.chartCard}`}
+    >
+      <ResponsiveContainer width="100%" height={188}>
         <PieChart>
           <Pie
             data={chartData}
@@ -133,28 +132,27 @@ export default function MonthlyExpenses({ Data = [] }) {
             paddingAngle={5}
             dataKey="value"
           >
-            <Label //label has a content prop which can be a function that receives the viewBox(coordinates) of the pie chart
-              // and returns custom JSX to render as the label. Here, we are using it to display the total expenses in the center of the pie chart.
+            <Label
               content={({ viewBox }) => {
                 const { cx, cy } = viewBox;
                 return (
                   <>
                     <text
                       x={cx + 1}
-                      y={cy + 0}
+                      y={cy}
                       textAnchor="middle"
                       fill="white"
-                      fontSize={17.1}
+                      fontSize={16}
                       fontWeight={600}
                     >
                       {t("totalExpenses")}
                     </text>
                     <text
                       x={cx + 1}
-                      y={cy + 23}
+                      y={cy + 22}
                       textAnchor="middle"
                       fill="white"
-                      fontSize={18}
+                      fontSize={17}
                       fontWeight={700}
                     >
                       ₹{formattedTotal}
@@ -175,7 +173,7 @@ export default function MonthlyExpenses({ Data = [] }) {
             iconType="circle"
             wrapperStyle={{ marginLeft: "5px", paddingLeft: "0px" }}
             formatter={(value) => (
-              <span className="expen-legend-label">{value}</span>
+              <span className={styles.legendLabel}>{value}</span>
             )}
           />
         </PieChart>

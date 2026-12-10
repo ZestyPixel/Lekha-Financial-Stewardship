@@ -1,6 +1,21 @@
-export const formatCurrency = (value) => {
+export const NUMBER_LOCALE_MAP = {
+  en: "en-IN",
+  hi: "hi-IN-u-nu-deva",
+  bn: "bn-IN-u-nu-beng",
+  mr: "mr-IN-u-nu-deva",
+  pn: "pa-IN-u-nu-guru",
+  ur: "ur-PK",
+};
+
+export const getNumberLocale = (lang) => {
+  const code = String(lang || "en").split("-")[0].toLowerCase();
+  return NUMBER_LOCALE_MAP[code] || "en-IN";
+};
+
+export const formatCurrency = (value, lang) => {
   const num = Number(value);
-  return new Intl.NumberFormat("en-IN", {
+  const locale = lang ? getNumberLocale(lang) : "en-IN";
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency: "INR",
     maximumFractionDigits: 0,

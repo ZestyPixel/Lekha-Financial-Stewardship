@@ -1,10 +1,12 @@
-import "./SignUp.css";
 import { useFormik } from "formik";
 import { useNavigate, Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/useAuth";
 import { useEffect, useState } from "react";
+import formStyles from "../../styles/forms.module.css";
 
 export default function SignupForm() {
+  const { t } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
   const [signupError, setSignupError] = useState("");
 
@@ -12,41 +14,38 @@ export default function SignupForm() {
     const errors = {};
 
     if (!values.name || !values.name.trim()) {
-      errors.name = "Required";
+      errors.name = t("validation.required");
     } else if (values.name.trim().length > 80) {
-      errors.name = "Must be 80 characters or less";
+      errors.name = t("validation.maxChars80");
     }
 
     if (!values.email) {
-      errors.email = "Required";
+      errors.email = t("validation.required");
     } else if (
       !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email.trim())
     ) {
-      errors.email = "Invalid email address";
+      errors.email = t("validation.invalidEmail");
     }
 
     if (!values.password) {
-      errors.password = "Required";
+      errors.password = t("validation.required");
     } else if (values.password.length < 6) {
-      errors.password = "Password must be at least 6 characters";
+      errors.password = t("validation.minChars6");
     } else if (values.password.length > 128) {
-      errors.password = "Must be 128 characters or less";
+      errors.password = t("validation.maxChars128");
     }
 
     if (!values.confirmPassword) {
-      errors.confirmPassword = "Required";
+      errors.confirmPassword = t("validation.required");
     } else if (values.confirmPassword !== values.password) {
-      errors.confirmPassword = "Passwords must match";
+      errors.confirmPassword = t("validation.passwordsMustMatch");
     }
 
     return errors;
   };
 
   useEffect(() => {
-    window.scroll({
-      top: 90,
-      behavior: "smooth",
-    });
+    window.scroll({ top: 0, behavior: "smooth" });
   }, []);
 
   const navigate = useNavigate();
@@ -84,112 +83,123 @@ export default function SignupForm() {
   });
 
   return (
-    <div className="box">
-      <div className="login-title">Sign Up</div>
-      <form className="login-box" onSubmit={formik.handleSubmit}>
+    <div className={formStyles.formCard}>
+      <h1 className={formStyles.formTitle}>{t("signup.title")}</h1>
+      <form className={formStyles.form} onSubmit={formik.handleSubmit}>
         {signupError && (
-          <div className="form-banner form-banner-error">{signupError}</div>
+          <div className={`${formStyles.banner} ${formStyles.bannerError}`}>
+            {signupError}
+          </div>
         )}
 
-        <div className="form-group">
-          <label htmlFor="name" className="email-and-password">
-            Name:
+        <div className={formStyles.formGroup}>
+          <label htmlFor="name" className={formStyles.label}>
+            {t("signup.name")}
           </label>
           <input
             id="name"
             name="name"
-            className="email-bar"
+            className={formStyles.input}
             type="text"
-            placeholder="Enter name"
+            placeholder={t("signup.namePlaceholder")}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
             value={formik.values.name}
           />
           {formik.touched.name && formik.errors.name && (
-            <div className="error">{formik.errors.name}</div>
+            <div className={formStyles.fieldError}>{formik.errors.name}</div>
           )}
         </div>
 
-        <div className="form-group">
-          <label htmlFor="email" className="email-and-password">
-            Email:
+        <div className={formStyles.formGroup}>
+          <label htmlFor="email" className={formStyles.label}>
+            {t("signup.email")}
           </label>
           <input
             id="email"
             name="email"
-            className="email-bar"
+            className={formStyles.input}
             type="email"
-            placeholder="Enter email"
+            placeholder={t("signup.emailPlaceholder")}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
             value={formik.values.email}
           />
           {formik.touched.email && formik.errors.email && (
-            <div className="error">{formik.errors.email}</div>
+            <div className={formStyles.fieldError}>{formik.errors.email}</div>
           )}
         </div>
 
-        <div className="form-group">
-          <label htmlFor="password" className="email-and-password">
-            Password:
+        <div className={formStyles.formGroup}>
+          <label htmlFor="password" className={formStyles.label}>
+            {t("signup.password")}
           </label>
           <input
             id="password"
             name="password"
-            className="email-bar"
+            className={formStyles.input}
             type={showPassword ? "text" : "password"}
-            placeholder="Enter password (min 6 characters)"
+            placeholder={t("signup.passwordPlaceholder")}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
             value={formik.values.password}
           />
           {formik.touched.password && formik.errors.password && (
-            <div className="error">{formik.errors.password}</div>
+            <div className={formStyles.fieldError}>
+              {formik.errors.password}
+            </div>
           )}
         </div>
 
-        <div className="form-group">
-          <label htmlFor="confirmPassword" className="email-and-password">
-            Confirm Password:
+        <div className={formStyles.formGroup}>
+          <label htmlFor="confirmPassword" className={formStyles.label}>
+            {t("signup.confirmPassword")}
           </label>
           <input
             id="confirmPassword"
             name="confirmPassword"
-            className="email-bar"
+            className={formStyles.input}
             type={showPassword ? "text" : "password"}
-            placeholder="Confirm password"
+            placeholder={t("signup.confirmPasswordPlaceholder")}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
             value={formik.values.confirmPassword}
           />
           {formik.touched.confirmPassword && formik.errors.confirmPassword && (
-            <div className="error">{formik.errors.confirmPassword}</div>
+            <div className={formStyles.fieldError}>
+              {formik.errors.confirmPassword}
+            </div>
           )}
         </div>
 
-        <div className="show-password">
+        <div className={formStyles.checkboxRow}>
           <input
+            className={formStyles.checkbox}
             type="checkbox"
             id="show-signup-pass"
             checked={showPassword}
             onChange={(e) => setShowPassword(e.target.checked)}
           />
-          <label htmlFor="show-signup-pass"> Show Password</label>
+          <label htmlFor="show-signup-pass">{t("signup.showPassword")}</label>
         </div>
 
         <button
           type="submit"
-          className="sign-up"
+          className={formStyles.primaryBtn}
           disabled={formik.isSubmitting}
         >
-          {formik.isSubmitting ? "CREATING ACCOUNT..." : "SIGN UP"}
+          {formik.isSubmitting
+            ? t("common.creatingAccount")
+            : t("signup.submitButton")}
         </button>
 
-        <div className="forgot">
+        <div className={formStyles.authFooter}>
           <p>
-            Already have an account?{" "}
+            {t("signup.hasAccount")}{" "}
             <Link to="/login">
-              <span className="Login">Login</span>
+              <span className={formStyles.authLink}>
+                {t("signup.loginLink")}
+              </span>
             </Link>
           </p>
         </div>

@@ -1,11 +1,16 @@
 import { useState, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import TransactionCard from "../../components/transactionCard/TransactionCard";
 import ReportModal from "../../components/reportModal/ReportModal";
 import Loading from "../../components/loading/Loading";
 import { useAuth } from "../../context/useAuth";
 import { useFinance } from "../../context/useFinance";
+import cardStyles from "../../styles/cards.module.css";
 
 export default function RecentTransactions() {
+  const { t } = useTranslation("translation", {
+    keyPrefix: "cards.transaction",
+  });
   const { requestWithAuth } = useAuth();
   const { transactions, loading } = useFinance();
 
@@ -77,15 +82,13 @@ export default function RecentTransactions() {
   }
 
   if (loading && sortedTransactions.length === 0) {
-    return <Loading text="Loading transactions..." />;
+    return <Loading text={t("loading")} />;
   }
 
   return (
-    <div className="card-container">
+    <div className={cardStyles.cardGrid}>
       {sortedTransactions.length === 0 ? (
-        <p style={{ opacity: 0.75, padding: "1rem" }}>
-          No transactions recorded yet.
-        </p>
+        <p className={cardStyles.emptyNotice}>{t("empty")}</p>
       ) : (
         sortedTransactions.map((el, idx) => (
           <TransactionCard

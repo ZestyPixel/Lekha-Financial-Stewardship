@@ -1,0 +1,71 @@
+.overviewBox {
+  max-width: 860px;
+  margin: 16px auto 28px;
+  padding: 20px 24px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.overviewHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.overviewTitle {
+  margin: 0;
+  font-size: 1.2rem;
+  color: var(--color-text-primary);
+}
+
+.categoryPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 16px;
+}
+
+.pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(0, 64, 255, 0.1);
+  color: var(--color-brand);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+:global(.dark-theme) .pill {
+  background: rgba(111, 163, 255, 0.18);
+}
+
+.emptyText {
+  color: var(--color-text-muted);
+  margin: 12px 0 0;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  margin-top: 12px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table th {
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}

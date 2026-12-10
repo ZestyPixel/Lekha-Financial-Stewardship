@@ -4,14 +4,13 @@
     "pageNotFound": "ਪੰਨਾ ਨਹੀਂ ਮਿਲਿਆ",
     "loading": "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ..."
   },
-
   "landing": {
     "welcome": "ਲੇਖਾ ਵਿੱਚ ਜੀ ਆਇਆਂ ਨੂੰ!",
     "logout": "ਲੌਗ ਆਊਟ",
     "demoAccount": "ਡੈਮੋ ਖਾਤਾ ਵਰਤੋ",
-    "signUp": "ਸਾਈਨ ਅੱਪ"
+    "signUp": "ਸਾਈਨ ਅੱਪ",
+    "login": "ਲੌਗਇਨ"
   },
-
   "login": {
     "title": "ਲੌਗਇਨ",
     "email": "ਈਮੇਲ:",
@@ -33,7 +32,6 @@
       "backToLogin": "ਲੌਗਇਨ ਤੇ ਵਾਪਸ ਜਾਓ"
     }
   },
-
   "signup": {
     "title": "ਸਾਈਨ ਅੱਪ",
     "name": "ਨਾਮ:",
@@ -47,9 +45,9 @@
     "rememberMe": "ਮੈਨੂੰ ਯਾਦ ਰੱਖੋ",
     "hasAccount": "ਪਹਿਲਾਂ ਹੀ ਖਾਤਾ ਹੈ?",
     "loginLink": "ਲੌਗਇਨ",
-    "submitButton": "ਸਾਈਨ ਅੱਪ"
+    "submitButton": "ਸਾਈਨ ਅੱਪ",
+    "showPassword": "ਪਾਸਵਰਡ ਵਿਖਾਓ"
   },
-
   "validation": {
     "required": "ਜ਼ਰੂਰੀ ਹੈ",
     "invalidEmail": "ਗਲਤ ਈਮੇਲ ਪਤਾ",
@@ -64,9 +62,17 @@
     "cannotExceedTotal": "ਕੁੱਲ ਰਕਮ ਤੋਂ ਵੱਧ ਨਹੀਂ ਹੋ ਸਕਦੀ",
     "emiGreaterThanZero": "EMI 0 ਤੋਂ ਵੱਧ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ",
     "requiredForTransfers": "ਟ੍ਰਾਂਸਫਰ ਲਈ ਜ਼ਰੂਰੀ ਹੈ",
-    "enterValidGrams": "ਸਹੀ ਗ੍ਰਾਮ ਦਰਜ ਕਰੋ"
+    "enterValidGrams": "ਸਹੀ ਗ੍ਰਾਮ ਦਰਜ ਕਰੋ",
+    "minChars6": "ਪਾਸਵਰਡ ਘੱਟੋ-ਘੱਟ 6 ਅੱਖਰਾਂ ਦਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ",
+    "maxChars80": "80 ਅੱਖਰ ਜਾਂ ਘੱਟ ਹੋਣੇ ਚਾਹੀਦੇ ਹਨ",
+    "maxChars128": "128 ਅੱਖਰ ਜਾਂ ਘੱਟ ਹੋਣੇ ਚਾਹੀਦੇ ਹਨ",
+    "maxChars150": "150 ਅੱਖਰ ਜਾਂ ਘੱਟ ਹੋਣੇ ਚਾਹੀਦੇ ਹਨ",
+    "maxChars200": "200 ਅੱਖਰ ਜਾਂ ਘੱਟ ਹੋਣੇ ਚਾਹੀਦੇ ਹਨ",
+    "selectAssetType": "ਕਿਰਪਾ ਕਰਕੇ ਜਾਇਦਾਦ ਦੀ ਕਿਸਮ ਚੁਣੋ",
+    "selectCategory": "ਕਿਰਪਾ ਕਰਕੇ ਸ਼੍ਰੇਣੀ ਚੁਣੋ",
+    "selectInvestment": "ਵਾਪਸ ਲੈਣ ਲਈ ਨਿਵੇਸ਼ ਚੁਣੋ",
+    "enterValidAge": "ਸਹੀ ਉਮਰ ਦਰਜ ਕਰੋ"
   },
-
   "dashboard": {
     "financialHealthScore": "ਵਿੱਤੀ ਸਿਹਤ ਸਕੋਰ",
     "manageWealth": "ਦੌਲਤ ਸੰਭਾਲੋ",
@@ -94,13 +100,13 @@
     "transport": "ਆਵਾਜਾਈ",
     "Bills": "ਬਿੱਲ",
     "Food": "ਖਾਣਾ",
-    "Financial": "ਵਿੱਤੀ ਜ਼ਿੰਮੇਵਾਰੀਆਂ",
     "Health": "ਸਿਹਤ",
     "Lifestyle": "ਜੀਵਨ ਸ਼ੈਲੀ",
-    "Miscellaneous": "ਫੁਟਕਲ",
     "Housing": "ਰਿਹਾਇਸ਼ ਅਤੇ ਬਿਜਲੀ-ਪਾਣੀ",
+    "Miscellaneous": "ਫੁਟਕਲ",
     "Obligations": "ਜ਼ਿੰਮੇਵਾਰੀਆਂ",
     "Savings": "ਬੱਚਤ/ਨਿਵੇਸ਼",
+    "Financial": "ਵਿੱਤੀ ਜ਼ਿੰਮੇਵਾਰੀਆਂ",
     "Transportation": "ਆਵਾਜਾਈ",
     "Investment": "ਨਿਵੇਸ਼",
     "Transfer": "ਟ੍ਰਾਂਸਫਰ",
@@ -119,15 +125,20 @@
       "contact": "ਸੰਪਰਕ",
       "blog": "ਬਲੌਗ",
       "contactUs": "ਸਾਡੇ ਨਾਲ ਸੰਪਰਕ ਕਰੋ",
-      "address": "221B ਬੇਕਰ ਸਟ੍ਰੀਟ, ਲੰਡਨ, NW1",
+      "address": "ਲੇਖਾ ਵਿੱਤੀ ਪ੍ਰਬੰਧਨ — ਨਿੱਜੀ ਦੌਲਤ ਅਤੇ ਸੁਰੱਖਿਆ",
       "policy": "ਨੀਤੀ",
       "cookiePolicy": "ਕੁਕੀ ਨੀਤੀ",
       "returnPolicy": "ਵਾਪਸੀ ਨੀਤੀ",
       "securityPolicy": "ਸੁਰੱਖਿਆ ਨੀਤੀ",
       "copyright": "©ਕਾਪੀਰਾਈਟ ਸਾਰੇ ਹੱਕ ਰਾਖਵੇਂ ਹਨ"
-    }
+    },
+    "Gold": "ਸੋਨਾ",
+    "Flagged": "ਨਿਸ਼ਾਨਬੱਧ",
+    "Fake-Success": "ਪੂਰਾ ਹੋਇਆ",
+    "critical": "ਗੰਭੀਰ",
+    "noTransactionsYet": "ਹਾਲੇ ਕੋਈ ਲੈਣ-ਦੇਣ ਨਹੀਂ",
+    "manageWealthDefault": "ਇੱਕਮੁਸ਼ਤ ਨਿਵੇਸ਼, SIP ਅਤੇ ਟ੍ਰਾਂਸਫਰ ਸੰਭਾਲਣ ਲਈ ਕਲਿੱਕ ਕਰੋ।"
   },
-
   "netWorth": {
     "title": "ਜਾਇਦਾਦ ਸ਼ਾਮਲ ਕਰੋ",
     "assetType": "ਜਾਇਦਾਦ ਦੀ ਕਿਸਮ:",
@@ -136,15 +147,22 @@
     "assetTypePlaceholder": "ਜਾਇਦਾਦ ਦੀ ਕਿਸਮ ਦਰਜ ਕਰੋ (ਜਿਵੇਂ- ਸੋਨਾ, ਪੈਸਾ, ਆਦਿ)",
     "assetValuePlaceholder": "ਜਾਇਦਾਦ ਦੀ ਕੀਮਤ ਦਰਜ ਕਰੋ (ਜਿਵੇਂ- 20000)",
     "holdingPlaceholder": "ਸੰਸਥਾ ਦਰਜ ਕਰੋ (ਜਿਵੇਂ- ਬੈਂਕ, ਨਿੱਜੀ, ਆਦਿ)",
-    "submitButton": "ਜਾਇਦਾਦ ਸ਼ਾਮਲ ਕਰੋ"
+    "submitButton": "ਜਾਇਦਾਦ ਸ਼ਾਮਲ ਕਰੋ",
+    "updateTitle": "ਜਾਇਦਾਦ ਅੱਪਡੇਟ ਕਰੋ",
+    "updatedValue": "ਨਵੀਂ ਕੀਮਤ (₹):",
+    "amountToAdd": "ਜੋੜਨ ਵਾਲੀ ਰਕਮ (₹):",
+    "selectAssetType": "ਜਾਇਦਾਦ ਦੀ ਕਿਸਮ ਚੁਣੋ",
+    "empty": "ਹਾਲੇ ਕੋਈ ਜਾਇਦਾਦ ਦਰਜ ਨਹੀਂ ਹੈ। ਹੇਠਾਂ ਆਪਣੀ ਪਹਿਲੀ ਜਾਇਦਾਦ ਸ਼ਾਮਲ ਕਰੋ।",
+    "addedSuccess": "ਜਾਇਦਾਦ ਸਫ਼ਲਤਾਪੂਰਵਕ ਸ਼ਾਮਲ ਕੀਤੀ ਗਈ।",
+    "updatedSuccess": "ਜਾਇਦਾਦ ਸਫ਼ਲਤਾਪੂਰਵਕ ਅੱਪਡੇਟ ਕੀਤੀ ਗਈ।",
+    "deletedSuccess": "ਜਾਇਦਾਦ ਮਿਟਾ ਦਿੱਤੀ ਗਈ।"
   },
-
   "monthlyExpenses": {
     "title": "ਖਰਚਾ ਦਰਜ ਕਰੋ",
     "amount": "ਰਕਮ:",
     "description": "ਵੇਰਵਾ:",
     "category": "ਖਰਚੇ ਦੀ ਸ਼੍ਰੇਣੀ:",
-    "amountPlaceholder": "ਰਕਮ ਦਰਜ ਕਰੋ (ਜਿਵੇਂ- 20000)",
+    "amountPlaceholder": "ਖਰਚੇ ਦੀ ਰਕਮ ਦਰਜ ਕਰੋ (ਜਿਵੇਂ: 500)",
     "descriptionPlaceholder": "ਜਿਵੇਂ: ਚਾਹ, ਮਾਲ",
     "categoryDefault": "ਸ਼੍ਰੇਣੀ ਚੁਣੋ",
     "categories": {
@@ -157,9 +175,15 @@
       "savings": "ਬੱਚਤ ਅਤੇ ਨਿਵੇਸ਼",
       "misc": "ਫੁਟਕਲ"
     },
-    "submitButton": "ਖਰਚਾ ਦਰਜ ਕਰੋ"
+    "submitButton": "ਖਰਚਾ ਦਰਜ ਕਰੋ",
+    "overviewTitle": "ਖਰਚੇ",
+    "noExpensesMonth": "ਇਸ ਮਹੀਨੇ ਹਾਲੇ ਕੋਈ ਖਰਚਾ ਦਰਜ ਨਹੀਂ ਕੀਤਾ ਗਿਆ।",
+    "tableDate": "ਮਿਤੀ",
+    "tableCategory": "ਸ਼੍ਰੇਣੀ",
+    "tableDescription": "ਵੇਰਵਾ",
+    "tableAmount": "ਰਕਮ",
+    "recordedSuccess": "ਖਰਚਾ ਦਰਜ ਕੀਤਾ ਗਿਆ ਅਤੇ ਬੈਂਕ ਖਾਤੇ ਵਿੱਚੋਂ ਘਟਾਇਆ ਗਿਆ।"
   },
-
   "wealth": {
     "lumpsum": "ਇੱਕਮੁਸ਼ਤ ਨਿਵੇਸ਼",
     "sip": "ਯੋਜਨਾਬੱਧ ਨਿਵੇਸ਼ ਯੋਜਨਾ (SIP)",
@@ -188,7 +212,13 @@
       "decision": "ਫ਼ੈਸਲਾ:",
       "risk": "ਖ਼ਤਰਾ:",
       "reason": "ਕਾਰਨ:",
-      "alternative": "ਬਦਲ:"
+      "alternative": "ਬਦਲ:",
+      "verdictTitle": "ਹਿਸਾਬ ਗੇਟਕੀਪਰ ਫ਼ੈਸਲਾ",
+      "riskSuffix": "ਖ਼ਤਰਾ",
+      "riskLevel": "ਖ਼ਤਰੇ ਦਾ ਪੱਧਰ:",
+      "analysis": "ਵਿਸ਼ਲੇਸ਼ਣ:",
+      "impact": "ਲੈਣ-ਦੇਣ ਤੋਂ ਬਾਅਦ ਪ੍ਰਭਾਵ:",
+      "fillFieldsError": "ਹਿਸਾਬ ਤੋਂ ਪੁੱਛਣ ਤੋਂ ਪਹਿਲਾਂ ਕਿਰਪਾ ਕਰਕੇ ਜ਼ਰੂਰੀ ਵੇਰਵੇ ਅਤੇ ਰਕਮ ਭਰੋ।"
     },
     "lumpsumForm": {
       "title": "ਇੱਕਮੁਸ਼ਤ ਨਿਵੇਸ਼",
@@ -196,7 +226,12 @@
       "purchaseDate": "ਖਰੀਦ ਮਿਤੀ:",
       "amountPlaceholder": "ਰਕਮ ਦਰਜ ਕਰੋ (ਜਿਵੇਂ: 50000)",
       "fundNamePlaceholder": "ਜਿਵੇਂ: Axis Bluechip Fund, Reliance, SGB",
-      "submitButton": "ਇੱਕਮੁਸ਼ਤ ਨਿਵੇਸ਼ ਕਰੋ"
+      "submitButton": "ਇੱਕਮੁਸ਼ਤ ਨਿਵੇਸ਼ ਕਰੋ",
+      "tableTitle": "ਤੁਹਾਡੇ ਇੱਕਮੁਸ਼ਤ ਨਿਵੇਸ਼",
+      "invested": "ਨਿਵੇਸ਼ ਕੀਤਾ",
+      "units": "ਯੂਨਿਟ",
+      "currentValue": "ਮੌਜੂਦਾ ਕੀਮਤ",
+      "returns": "ਮੁਨਾਫ਼ਾ"
     },
     "sipForm": {
       "title": "SIP ਸੈੱਟ ਕਰੋ",
@@ -209,7 +244,13 @@
       "dateSuffixNd": " ਨੂੰ ਹਰ ਮਹੀਨੇ",
       "dateSuffixRd": " ਨੂੰ ਹਰ ਮਹੀਨੇ",
       "dateSuffixTh": " ਨੂੰ ਹਰ ਮਹੀਨੇ",
-      "submitButton": "SIP ਸ਼ੁਰੂ ਕਰੋ"
+      "submitButton": "SIP ਸ਼ੁਰੂ ਕਰੋ",
+      "tableTitle": "ਤੁਹਾਡੀਆਂ SIP ਯੋਜਨਾਵਾਂ",
+      "monthly": "ਮਹੀਨਾਵਾਰ",
+      "sipDateCol": "SIP ਮਿਤੀ",
+      "started": "ਸ਼ੁਰੂਆਤ",
+      "statusUpdated": "SIP ਸਥਿਤੀ ਅੱਪਡੇਟ ਕੀਤੀ ਗਈ।",
+      "deleted": "SIP ਮਿਟਾ ਦਿੱਤੀ ਗਈ।"
     },
     "transferForm": {
       "title": "ਟ੍ਰਾਂਸਫਰ / ਕਢਵਾਉਣਾ",
@@ -244,10 +285,18 @@
       "transactionDate": "ਲੈਣ-ਦੇਣ ਦੀ ਮਿਤੀ:",
       "transferButton": "ਫੰਡ ਟ੍ਰਾਂਸਫਰ ਕਰੋ",
       "redeemButton": "ਜਾਇਦਾਦ ਵਾਪਸ ਲਓ",
-      "submitButton": "ਜਮ੍ਹਾਂ ਕਰੋ"
+      "submitButton": "ਜਮ੍ਹਾਂ ਕਰੋ",
+      "makeTransaction": "ਖਰਚ ਲੈਣ-ਦੇਣ ਕਰੋ",
+      "makeTransactionButton": "ਲੈਣ-ਦੇਣ ਕਰੋ",
+      "noActiveInvestments": "ਵਾਪਸ ਲੈਣ ਲਈ ਕੋਈ ਸਰਗਰਮ ਨਿਵੇਸ਼ ਨਹੀਂ ਹੈ। ਪਹਿਲਾਂ ਇੱਕਮੁਸ਼ਤ ਨਿਵੇਸ਼ ਕਰੋ।",
+      "available": "ਉਪਲਬਧ"
+    },
+    "cards": {
+      "lumpsumDesc": "ਲੰਬੇ ਸਮੇਂ ਵਿੱਚ ਆਪਣੀ ਦੌਲਤ ਵਧਾਉਣ ਲਈ ਇੱਕਮੁਸ਼ਤ ਰਕਮ ਨਿਵੇਸ਼ ਕਰੋ।",
+      "sipDesc": "ਨਿਯਮਤ ਨਿਵੇਸ਼ ਦਾ ਲਾਭ ਲੈਣ ਲਈ ਹਰ ਮਹੀਨੇ ਇੱਕ ਨਿਸ਼ਚਿਤ ਰਕਮ ਨਿਵੇਸ਼ ਕਰੋ।",
+      "transferDesc": "ਖਾਤਿਆਂ ਵਿਚਕਾਰ ਪੈਸੇ ਭੇਜੋ ਜਾਂ ਆਪਣੇ ਨਿਵੇਸ਼ ਦੀ ਰਕਮ ਤੁਰੰਤ ਕਢਵਾਓ।"
     }
   },
-
   "debt": {
     "title": "ਕਰਜ਼ਾ ਸ਼ਾਮਲ ਕਰੋ",
     "debtName": "ਕਰਜ਼ੇ ਦਾ ਨਾਮ:",
@@ -259,9 +308,16 @@
     "remainingPlaceholder": "ਜਿਵੇਂ: 350000",
     "emiPlaceholder": "ਜਿਵੇਂ: 15000",
     "submitButton": "ਕਰਜ਼ਾ ਸ਼ਾਮਲ ਕਰੋ",
-    "paidOff": "ਚੁਕਾਇਆ ਗਿਆ:"
+    "paidOff": "ਚੁਕਾਇਆ ਗਿਆ:",
+    "updateTitle": "ਕਰਜ਼ਾ ਅੱਪਡੇਟ ਕਰੋ",
+    "saveChanges": "ਕਰਜ਼ੇ ਦੀਆਂ ਤਬਦੀਲੀਆਂ ਸੰਭਾਲੋ",
+    "payEmi": "EMI ਭਰੋ",
+    "empty": "ਕੋਈ ਸਰਗਰਮ ਕਰਜ਼ਾ ਦਰਜ ਨਹੀਂ ਹੈ।",
+    "addedSuccess": "ਕਰਜ਼ਾ ਸਫ਼ਲਤਾਪੂਰਵਕ ਸ਼ਾਮਲ ਕੀਤਾ ਗਿਆ।",
+    "updatedSuccess": "ਕਰਜ਼ਾ ਸਫ਼ਲਤਾਪੂਰਵਕ ਅੱਪਡੇਟ ਕੀਤਾ ਗਿਆ।",
+    "deletedSuccess": "ਕਰਜ਼ਾ ਮਿਟਾ ਦਿੱਤਾ ਗਿਆ।",
+    "emiPaidSuccess": "EMI ਭੁਗਤਾਨ ਦਰਜ ਕੀਤਾ ਗਿਆ।"
   },
-
   "goals": {
     "title": "ਵਿੱਤੀ ਟੀਚਾ ਤੈਅ ਕਰੋ",
     "goalName": "ਟੀਚੇ ਦਾ ਨਾਮ:",
@@ -277,9 +333,15 @@
       "medium": "ਦਰਮਿਆਨੀ",
       "low": "ਘੱਟ"
     },
-    "submitButton": "ਟੀਚਾ ਤੈਅ ਕਰੋ"
+    "submitButton": "ਟੀਚਾ ਤੈਅ ਕਰੋ",
+    "updateTitle": "ਵਿੱਤੀ ਟੀਚਾ ਅੱਪਡੇਟ ਕਰੋ",
+    "saveChanges": "ਟੀਚਾ ਸੰਭਾਲੋ",
+    "editProgress": "ਸੋਧੋ / ਤਰੱਕੀ ਅੱਪਡੇਟ ਕਰੋ",
+    "empty": "ਹਾਲੇ ਕੋਈ ਵਿੱਤੀ ਟੀਚਾ ਤੈਅ ਨਹੀਂ ਕੀਤਾ ਗਿਆ। ਹੇਠਾਂ ਪਹਿਲਾ ਟੀਚਾ ਬਣਾਓ।",
+    "addedSuccess": "ਟੀਚਾ ਸਫ਼ਲਤਾਪੂਰਵਕ ਸ਼ਾਮਲ ਕੀਤਾ ਗਿਆ।",
+    "updatedSuccess": "ਟੀਚਾ ਸਫ਼ਲਤਾਪੂਰਵਕ ਅੱਪਡੇਟ ਕੀਤਾ ਗਿਆ।",
+    "deletedSuccess": "ਟੀਚਾ ਮਿਟਾ ਦਿੱਤਾ ਗਿਆ।"
   },
-
   "profile": {
     "title": "ਮਹੀਨਾਵਾਰ ਬਜਟ ਤੈਅ ਕਰੋ",
     "monthlyIncome": "ਮਹੀਨਾਵਾਰ ਆਮਦਨ:",
@@ -294,7 +356,7 @@
     "agePlaceholder": "ਆਪਣੀ ਉਮਰ ਦਰਜ ਕਰੋ",
     "riskProfile": "ਜੋਖ਼ਮ ਪ੍ਰੋਫਾਈਲ:",
     "riskProfiles": {
-      "selectType": "ਕਿਸਮ ਚੁਣੋ",
+      "selectType": "ਜੋਖ਼ਮ ਪ੍ਰੋਫਾਈਲ ਚੁਣੋ",
       "aggressive": "ਹਮਲਾਵਰ",
       "balanced": "ਸੰਤੁਲਿਤ",
       "conservative": "ਸਾਵਧਾਨ"
@@ -317,9 +379,11 @@
       "misc": "ਹੋਰ ਬਜਟ:",
       "miscPlaceholder": "ਹੋਰ ਲਈ ਬਜਟ ਦਰਜ ਕਰੋ"
     },
-    "submitButton": "ਸੰਭਾਲੋ"
+    "submitButton": "ਸੰਭਾਲੋ",
+    "duressPin": "ਡਿਊਰੈੱਸ ਪਿੰਨ (ਨਾ ਬਦਲਣ ਲਈ ਖਾਲੀ ਛੱਡੋ):",
+    "duressPinPlaceholder": "ਡਿਊਰੈੱਸ ਪਿੰਨ ਸੈੱਟ ਜਾਂ ਅੱਪਡੇਟ ਕਰੋ",
+    "savedSuccess": "ਪ੍ਰੋਫਾਈਲ ਅਤੇ ਮਹੀਨਾਵਾਰ ਬਜਟ ਸਫ਼ਲਤਾਪੂਰਵਕ ਸੰਭਾਲੇ ਗਏ।"
   },
-
   "chatbot": {
     "askHisaab": "ਹਿਸਾਬ ਤੋਂ ਪੁੱਛੋ",
     "subtitle": "ਤੁਹਾਡਾ ਵਿੱਤੀ ਸਹਾਇਕ",
@@ -336,7 +400,6 @@
       "investmentsPrompt": "ਮੇਰੇ ਨਿਵੇਸ਼ਾਂ ਦਾ ਵਿਸ਼ਲੇਸ਼ਣ ਕਰੋ।"
     }
   },
-
   "transactionOtp": {
     "title": "ਜਾਰੀ ਰੱਖਣ ਲਈ ਤਸਦੀਕ ਕਰੋ",
     "message": "ਅਸੀਂ ਇਸ ਲੈਣ-ਦੇਣ ਦੀ ਪੁਸ਼ਟੀ ਲਈ ਇੱਕ ਤਸਦੀਕ ਕੋਡ ਈਮੇਲ ਕੀਤਾ ਹੈ।",
@@ -345,7 +408,6 @@
     "verifyButton": "ਤਸਦੀਕ ਕਰੋ",
     "cancelButton": "ਰੱਦ ਕਰੋ"
   },
-
   "cards": {
     "asset": {
       "value": "ਕੀਮਤ :",
@@ -361,11 +423,83 @@
       "targetAmount": "ਟੀਚਾ ਰਕਮ :",
       "deadline": "ਆਖਰੀ ਮਿਤੀ :",
       "progress": "ਤਰੱਕੀ :",
-      "priority": "ਤਰਜੀਹ :"
+      "priority": "ਤਰਜੀਹ :",
+      "saved": "ਬਚਤ :"
     },
     "transaction": {
       "amount": "ਰਕਮ :",
-      "date": "ਮਿਤੀ :"
+      "date": "ਮਿਤੀ :",
+      "note": "ਵੇਰਵਾ :",
+      "status": "ਸਥਿਤੀ :",
+      "reportButton": "ਲੈਣ-ਦੇਣ ਰਿਪੋਰਟ ਕਰੋ",
+      "reportTooltip": "ਧੋਖਾਧੜੀ ਵਜੋਂ ਰਿਪੋਰਟ ਕਰੋ",
+      "empty": "ਹਾਲੇ ਕੋਈ ਲੈਣ-ਦੇਣ ਦਰਜ ਨਹੀਂ ਹੈ।",
+      "loading": "ਲੈਣ-ਦੇਣ ਲੋਡ ਹੋ ਰਹੇ ਹਨ..."
     }
+  },
+  "common": {
+    "edit": "ਸੋਧੋ",
+    "delete": "ਮਿਟਾਓ",
+    "cancel": "ਰੱਦ ਕਰੋ",
+    "cancelEdit": "ਸੋਧ ਰੱਦ ਕਰੋ",
+    "saveChanges": "ਤਬਦੀਲੀਆਂ ਸੰਭਾਲੋ",
+    "saving": "ਸੰਭਾਲਿਆ ਜਾ ਰਿਹਾ ਹੈ...",
+    "loading": "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ...",
+    "signingIn": "ਸਾਈਨ ਇਨ ਹੋ ਰਿਹਾ ਹੈ...",
+    "creatingAccount": "ਖਾਤਾ ਬਣਾਇਆ ਜਾ ਰਿਹਾ ਹੈ...",
+    "recording": "ਦਰਜ ਹੋ ਰਿਹਾ ਹੈ...",
+    "reviewing": "ਸਮੀਖਿਆ ਹੋ ਰਹੀ ਹੈ...",
+    "actions": "ਕਾਰਵਾਈ",
+    "status": "ਸਥਿਤੀ",
+    "date": "ਮਿਤੀ",
+    "type": "ਕਿਸਮ",
+    "total": "ਕੁੱਲ",
+    "pause": "ਰੋਕੋ",
+    "resume": "ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ",
+    "stop": "ਬੰਦ ਕਰੋ"
+  },
+  "sidebar": {
+    "home": "ਹੋਮ",
+    "goals": "ਟੀਚੇ",
+    "debt": "ਕਰਜ਼ਾ",
+    "darkMode": "ਡਾਰਕ ਮੋਡ",
+    "lightMode": "ਲਾਈਟ ਮੋਡ"
+  },
+  "summary": {
+    "netWorth": "ਕੁੱਲ ਦੌਲਤ",
+    "bankBalance": "ਬੈਂਕ ਬੈਲੇਂਸ",
+    "investedAssets": "ਨਿਵੇਸ਼ ਕੀਤੀ ਜਾਇਦਾਦ",
+    "totalDebt": "ਕੁੱਲ ਕਰਜ਼ਾ",
+    "monthlySurplus": "ਮਹੀਨਾਵਾਰ ਬੱਚਤ ਵਾਧਾ (SIP)",
+    "savingsRate": "ਬੱਚਤ ਦਰ",
+    "emergencyBuffer": "ਐਮਰਜੈਂਸੀ ਬਫਰ",
+    "monthsShort": "ਮਹੀਨੇ",
+    "cashflowBreakdown": "ਨਕਦੀ ਪ੍ਰਵਾਹ ਵੇਰਵਾ",
+    "monthlyIncome": "ਮਹੀਨਾਵਾਰ ਆਮਦਨ:",
+    "expenses": "ਖਰਚੇ:",
+    "monthlyEmi": "ਮਹੀਨਾਵਾਰ EMI:",
+    "activeDebts": "ਸਰਗਰਮ ਕਰਜ਼ੇ",
+    "debtFree": "✓ 100% ਕਰਜ਼ਾ ਮੁਕਤ",
+    "emiShort": "EMI",
+    "goalsTargets": "ਟੀਚੇ ਅਤੇ ਟਾਰਗੇਟ",
+    "noActiveGoals": "ਕੋਈ ਸਰਗਰਮ ਟੀਚਾ ਨਹੀਂ",
+    "of": "/"
+  },
+  "healthScorePage": {
+    "calculating": "ਤੁਹਾਡੇ ਵਿੱਤੀ ਸਿਹਤ ਸਕੋਰ ਦੀ ਗਣਨਾ ਹੋ ਰਹੀ ਹੈ...",
+    "empty": "ਆਪਣੇ ਸਿਹਤ ਸਕੋਰ ਦਾ ਪੂਰਾ ਵੇਰਵਾ ਦੇਖਣ ਲਈ ਪ੍ਰੋਫਾਈਲ, ਜਾਇਦਾਦ ਜਾਂ ਖਰਚੇ ਭਰੋ।"
+  },
+  "reportModal": {
+    "whatHappened": "ਕੀ ਹੋਇਆ ਸੀ?",
+    "instructions": "ਘਟਨਾ ਦਾ ਸੰਖੇਪ ਵੇਰਵਾ ਦਿਓ — ਤੁਹਾਡੇ ਨਾਲ ਕਿਵੇਂ ਸੰਪਰਕ ਕੀਤਾ ਗਿਆ, ਕੀ ਸਾਂਝਾ ਕੀਤਾ ਗਿਆ, ਜਾਂ ਹੋਰ ਜ਼ਰੂਰੀ ਜਾਣਕਾਰੀ। ਇਹ ਤੁਹਾਡੀ ਰਿਪੋਰਟ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਵੇਗੀ।",
+    "placeholder": "ਜਿਵੇਂ: ਬੈਂਕ ਦੇ ਨਾਮ ਤੇ ਕਾਲ ਆਈ ਜਿਸ ਵਿੱਚ ਮੇਰਾ UPI ਪਿੰਨ ਪੁੱਛਿਆ ਗਿਆ...",
+    "continueBtn": "ਅੱਗੇ ਵਧੋ",
+    "generating": "ਤੁਹਾਡੀ ਘਟਨਾ ਰਿਪੋਰਟ ਤਿਆਰ ਹੋ ਰਹੀ ਹੈ...",
+    "generatedTitle": "ਰਿਪੋਰਟ ਤਿਆਰ ਹੈ",
+    "generatedText": "ਤੁਹਾਡੀ ਧੋਖਾਧੜੀ ਘਟਨਾ ਰਿਪੋਰਟ ਤਿਆਰ ਹੈ। ਸ਼ਿਕਾਇਤ ਦਰਜ ਕਰਨ ਲਈ ਇਸਨੂੰ ਡਾਊਨਲੋਡ ਕਰੋ।",
+    "downloadBtn": "PDF ਡਾਊਨਲੋਡ ਕਰੋ",
+    "errorTitle": "ਕੁਝ ਗਲਤ ਹੋ ਗਿਆ",
+    "errorText": "ਅਸੀਂ ਤੁਹਾਡੀ ਰਿਪੋਰਟ ਤਿਆਰ ਨਹੀਂ ਕਰ ਸਕੇ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+    "closeBtn": "ਬੰਦ ਕਰੋ"
   }
 }

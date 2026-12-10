@@ -1,9 +1,11 @@
-import "./NetWorth.css";
 import { useState } from "react";
 import { useFormik } from "formik";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/useAuth";
 import { useFinance } from "../../context/useFinance";
 import AssetCard from "../../components/assetCard/AssetCard";
+import cardStyles from "../../styles/cards.module.css";
+import formStyles from "../../styles/forms.module.css";
 
 const ASSET_TYPES = [
   "Bank Account",
@@ -14,6 +16,7 @@ const ASSET_TYPES = [
 ];
 
 export default function NetWorth() {
+  const { t } = useTranslation();
   const { requestWithAuth } = useAuth();
   const { assets, refreshFinanceData } = useFinance();
 
@@ -25,9 +28,9 @@ export default function NetWorth() {
     const errors = {};
 
     if (!values.type) {
-      errors.type = "Please select an asset type";
+      errors.type = t("validation.selectAssetType");
     } else if (!ASSET_TYPES.includes(values.type)) {
-      errors.type = "Invalid asset type";
+      errors.type = t("validation.selectAssetType");
     }
 
     const numericValue = Number(values.currentValue);
@@ -36,15 +39,15 @@ export default function NetWorth() {
       values.currentValue === null ||
       !Number.isFinite(numericValue)
     ) {
-      errors.currentValue = "Enter a valid asset value";
+      errors.currentValue = t("validation.enterValidAmount");
     } else if (editingAsset ? numericValue < 0 : numericValue <= 0) {
       errors.currentValue = editingAsset
-        ? "Value cannot be negative"
-        : "Amount must be greater than 0";
+        ? t("validation.cannotBeNegative")
+        : t("validation.amountGreaterThanZero");
     }
 
     if (values.institution && values.institution.length > 100) {
-      errors.institution = "Must be 100 characters or less";
+      errors.institution = t("validation.maxChars100");
     }
 
     return errors;
@@ -85,8 +88,8 @@ export default function NetWorth() {
           setBanner({
             type: "success",
             text: editingAsset
-              ? "Asset updated successfully."
-              : "Asset added successfully.",
+              ? t("netWorth.updatedSuccess")
+              : t("netWorth.addedSuccess"),
           });
         } else {
           setBanner({
@@ -117,7 +120,7 @@ export default function NetWorth() {
           setEditingAsset(null);
         }
         await refreshFinanceData();
-        setBanner({ type: "success", text: "Asset deleted." });
+        setBanner({ type: "success", text: t("netWorth.deletedSuccess") });
       } else {
         setBanner({
           type: "error",
@@ -134,11 +137,9 @@ export default function NetWorth() {
 
   return (
     <div>
-      <div className="card-container">
+      <div className={cardStyles.cardGrid}>
         {assets.length === 0 ? (
-          <p style={{ opacity: 0.75, padding: "1rem" }}>
-            No assets recorded yet. Add your first asset below.
-          </p>
+          <p className={cardStyles.emptyNotice}>{t("netWorth.empty")}</p>
         ) : (
           assets.map((el, idx) => (
             <AssetCard
@@ -158,109 +159,115 @@ export default function NetWorth() {
         )}
       </div>
 
-      <div className="box">
-        <div className="login-title">
-          {editingAsset ? "Update Asset" : "Add Asset"}
-        </div>
-        <form className="login-box" onSubmit={formik.handleSubmit}>
+      <div className={formStyles.formCard}>
+        <h2 className={formStyles.formTitle}>
+          {editingAsset ? t("netWorth.updateTitle") : t("netWorth.title")}
+        </h2>
+        <form className={formStyles.form} onSubmit={formik.handleSubmit}>
           {banner && (
             <div
-              className={`form-banner ${
+              className={`${formStyles.banner} ${
                 banner.type === "error"
-                  ? "form-banner-error"
-                  : "form-banner-success"
+                  ? formStyles.bannerError
+                  : formStyles.bannerSuccess
               }`}
             >
               {banner.text}
             </div>
           )}
 
-          <div className="form-group">
-            <label htmlFor="type" className="email-and-password">
-              Asset Type:
+          <div className={formStyles.formGroup}>
+            <label htmlFor="type" className={formStyles.label}>
+              {t("netWorth.assetType")}
             </label>
             <select
               id="type"
               name="type"
-              className="email-bar"
+              className={formStyles.select}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.type}
             >
               <option value="" disabled>
-                Select asset type
+                {t("netWorth.selectAssetType")}
               </option>
               {ASSET_TYPES.map((assetType) => (
                 <option key={assetType} value={assetType}>
-                  {assetType}
+                  {t(`dashboard.${assetType}`, { defaultValue: assetType })}
                 </option>
               ))}
             </select>
             {formik.touched.type && formik.errors.type && (
-              <div className="error">{formik.errors.type}</div>
+              <div className={formStyles.fieldError}>{formik.errors.type}</div>
             )}
           </div>
 
-          <div className="form-group">
-            <label htmlFor="currentValue" className="email-and-password">
-              {editingAsset ? "Updated Value (₹):" : "Amount to Add (₹):"}
+          <div className={formStyles.formGroup}>
+            <label htmlFor="currentValue" className={formStyles.label}>
+              {editingAsset
+                ? t("netWorth.updatedValue")
+                : t("netWorth.amountToAdd")}
             </label>
             <input
               id="currentValue"
               name="currentValue"
-              className="email-bar"
+              className={formStyles.input}
               type="number"
-              placeholder="Enter asset value (Ex: 20000)"
+              placeholder={t("netWorth.assetValuePlaceholder")}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.currentValue}
             />
             {formik.touched.currentValue && formik.errors.currentValue && (
-              <div className="error">{formik.errors.currentValue}</div>
+              <div className={formStyles.fieldError}>
+                {formik.errors.currentValue}
+              </div>
             )}
           </div>
 
-          <div className="form-group">
-            <label htmlFor="institution" className="email-and-password">
-              Holding Institution:
+          <div className={formStyles.formGroup}>
+            <label htmlFor="institution" className={formStyles.label}>
+              {t("netWorth.holdingInstitution")}
             </label>
             <input
               id="institution"
               name="institution"
-              className="email-bar"
+              className={formStyles.input}
               type="text"
-              placeholder="Ex: HDFC Bank, Zerodha, Personal"
+              placeholder={t("netWorth.holdingPlaceholder")}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.institution}
             />
             {formik.touched.institution && formik.errors.institution && (
-              <div className="error">{formik.errors.institution}</div>
+              <div className={formStyles.fieldError}>
+                {formik.errors.institution}
+              </div>
             )}
           </div>
 
           <button
             type="submit"
-            className="sign-up"
+            className={formStyles.primaryBtn}
             disabled={formik.isSubmitting}
           >
             {formik.isSubmitting
-              ? "Saving..."
+              ? t("common.saving")
               : editingAsset
-                ? "Save Changes"
-                : "Add Asset"}
+                ? t("common.saveChanges")
+                : t("netWorth.submitButton")}
           </button>
 
           {editingAsset && (
             <button
               type="button"
-              className="form-secondary-btn"
+              className={formStyles.secondaryBtn}
               onClick={() => {
                 setEditingAsset(null);
                 setBanner(null);
               }}
             >
-              Cancel Edit
+              {t("common.cancelEdit")}
             </button>
           )}
         </form>

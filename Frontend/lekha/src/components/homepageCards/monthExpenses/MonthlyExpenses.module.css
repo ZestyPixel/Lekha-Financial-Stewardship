@@ -1,0 +1,30 @@
+.chartCard {
+  padding: 10px 14px;
+  position: relative;
+  overflow: visible;
+}
+
+.tooltip {
+  background: #1e1e2e;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.tooltipLabel {
+  font-size: 0.82rem;
+  color: #e2e8f0;
+  margin: 0 0 3px;
+}
+
+.tooltipValue {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+}
+
+.legendLabel {
+  font-size: 0.8rem;
+  color: #ffffff;
+}

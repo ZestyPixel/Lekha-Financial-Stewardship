@@ -1,5 +1,7 @@
-import { formatCurrency } from "../../utils/functions";
-import "./TransactionCard.css";
+import { useTranslation } from "react-i18next";
+import { formatCurrency, getNumberLocale } from "../../utils/functions";
+import cardStyles from "../../styles/cards.module.css";
+import styles from "./TransactionCard.module.css";
 
 export default function TransactionCard({
   Key,
@@ -10,38 +12,55 @@ export default function TransactionCard({
   Status,
   onReport,
 }) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.resolvedLanguage || i18n.language;
+  const locale = getNumberLocale(lang);
+
+  const displayCategory = Category
+    ? t(`dashboard.${Category}`, { defaultValue: Category })
+    : "—";
+  const displayStatus = Status
+    ? t(`dashboard.${Status}`, { defaultValue: Status })
+    : "—";
+
   return (
-    <div className="Total-expenses-trans card-trans crud-card">
+    <div className={cardStyles.blueCard}>
       <div>
-        <div className="heading-trans">{Category || "Transaction"}</div>
-        <p className="Total-expense-amount-trans">
-          Amount : {formatCurrency(Amount)} <br />
+        <div className={cardStyles.cardHeading}>{displayCategory}</div>
+        <p className={cardStyles.cardBody}>
+          {t("cards.transaction.amount")} {formatCurrency(Amount, lang)} <br />
           {Description ? (
             <>
-              Note : {Description} <br />
+              {t("cards.transaction.note")} {Description} <br />
             </>
           ) : null}
-          Date :{" "}
-          {CreatedAt ? new Date(CreatedAt).toLocaleDateString("en-IN") : "—"}{" "}
+          {t("cards.transaction.date")}{" "}
+          {CreatedAt ? new Date(CreatedAt).toLocaleDateString(locale) : "—"}{" "}
           <br />
           {Status === "Completed" ? (
-            <>Status : {Status}</>
+            <>
+              {t("cards.transaction.status")} {displayStatus}
+            </>
           ) : (
             <b>
-              <i>Status : {Status}</i>
+              <i>
+                {t("cards.transaction.status")} {displayStatus}
+              </i>
             </b>
           )}
         </p>
       </div>
       {Key && (
-        <div style={{ margin: "8px 20px 0" }}>
+        <div className={cardStyles.cardActions}>
           <button
             type="button"
-            className="report-button"
+            className={styles.reportBtn}
             onClick={() => onReport(Key)}
           >
-            Report Transaction
-            <div className="report-tooltip">Report Transaction As Fraud</div>
+            {t("cards.transaction.reportButton")}
+            <div className={styles.reportTooltip}>
+              {t("cards.transaction.reportTooltip")}
+            </div>
           </button>
         </div>
       )}

@@ -1,0 +1,113 @@
+.cardGrid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 20px;
+  margin-top: 24px;
+  padding-bottom: 36px;
+}
+
+.blueCard {
+  width: 28rem;
+  max-width: 100%;
+  min-height: 210px;
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  background: var(--gradient-card);
+  font-weight: 500;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition:
+    transform var(--transition-base),
+    box-shadow var(--transition-base),
+    border-color var(--transition-base);
+}
+
+.blueCardFixed {
+  height: 210px;
+}
+
+.blueCard:hover {
+  transform: translateY(-2px);
+  border-color: #93c5fd;
+  box-shadow: 0 6px 18px rgba(0, 64, 255, 0.35);
+}
+
+.cardHeading {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+  line-height: 1.25;
+}
+
+.cardBody {
+  font-size: 1.02rem;
+  line-height: 1.55;
+  margin: 0;
+  opacity: 0.96;
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.cardBtn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    opacity var(--transition-fast);
+}
+
+.cardBtn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.cardBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cardBtnDanger {
+  background: rgba(220, 38, 38, 0.85);
+  border-color: rgba(254, 202, 202, 0.6);
+}
+
+.cardBtnDanger:hover:not(:disabled) {
+  background: rgba(185, 28, 28, 0.96);
+}
+
+.cardBtnSuccess {
+  background: rgba(22, 163, 74, 0.88);
+  border-color: rgba(187, 247, 208, 0.6);
+}
+
+.cardBtnSuccess:hover:not(:disabled) {
+  background: rgba(21, 128, 61, 0.96);
+}
+
+.emptyNotice {
+  padding: 20px 24px;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+}
+
+@media (max-width: 520px) {
+  .blueCard {
+    width: 100%;
+  }
+}

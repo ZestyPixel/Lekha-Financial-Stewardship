@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import { useFormik } from "formik";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/useAuth";
 import { useFinance } from "../../context/useFinance";
+import formStyles from "../../styles/forms.module.css";
 
 const REQUIRED_BUDGET_FIELDS = [
   "monthlyIncome",
@@ -15,20 +17,29 @@ const REQUIRED_BUDGET_FIELDS = [
   "transport",
 ];
 
+const BUDGET_FIELD_KEYS = [
+  { name: "bills", labelKey: "profile.budgets.bills", placeholderKey: "profile.budgets.billsPlaceholder" },
+  { name: "food", labelKey: "profile.budgets.food", placeholderKey: "profile.budgets.foodPlaceholder" },
+  { name: "health", labelKey: "profile.budgets.health", placeholderKey: "profile.budgets.healthPlaceholder" },
+  { name: "lifestyle", labelKey: "profile.budgets.lifestyle", placeholderKey: "profile.budgets.lifestylePlaceholder" },
+  { name: "obligations", labelKey: "profile.budgets.obligations", placeholderKey: "profile.budgets.obligationsPlaceholder" },
+  { name: "transport", labelKey: "profile.budgets.transport", placeholderKey: "profile.budgets.transportPlaceholder" },
+  { name: "misc", labelKey: "profile.budgets.misc", placeholderKey: "profile.budgets.miscPlaceholder" },
+  { name: "savings", labelKey: "profile.budgets.savings", placeholderKey: "profile.budgets.savingsPlaceholder" },
+];
+
 function isBlank(val) {
   return val === "" || val === null || val === undefined;
 }
 
 export default function Profile() {
+  const { t } = useTranslation();
   const { requestWithAuth } = useAuth();
   const { profile, refreshFinanceData } = useFinance();
   const [banner, setBanner] = useState(null);
 
   useEffect(() => {
-    window.scroll({
-      top: 0,
-      behavior: "smooth",
-    });
+    window.scroll({ top: 0, behavior: "smooth" });
   }, []);
 
   const validate = (values) => {
@@ -36,11 +47,11 @@ export default function Profile() {
 
     for (const field of REQUIRED_BUDGET_FIELDS) {
       if (isBlank(values[field])) {
-        errors[field] = "Required";
+        errors[field] = t("validation.required");
       } else {
         const num = Number(values[field]);
         if (!Number.isFinite(num) || num < 0) {
-          errors[field] = "Cannot be negative";
+          errors[field] = t("validation.cannotBeNegative");
         }
       }
     }
@@ -48,7 +59,7 @@ export default function Profile() {
     if (!isBlank(values.age)) {
       const ageNum = Number(values.age);
       if (!Number.isFinite(ageNum) || ageNum < 0 || ageNum > 120) {
-        errors.age = "Enter a valid age";
+        errors.age = t("validation.enterValidAge");
       }
     }
 
@@ -58,7 +69,7 @@ export default function Profile() {
         values.emergencyEmail.trim(),
       )
     ) {
-      errors.emergencyEmail = "Invalid email address";
+      errors.emergencyEmail = t("validation.invalidEmail");
     }
 
     return errors;
@@ -99,7 +110,7 @@ export default function Profile() {
           setFieldValue("duressPin", "");
           setBanner({
             type: "success",
-            text: "Profile and monthly budget saved successfully.",
+            text: t("profile.savedSuccess"),
           });
         } else {
           setBanner({
@@ -117,332 +128,207 @@ export default function Profile() {
   });
 
   return (
-    <div>
-      <div className="box">
-        <div className="login-title">Profile & Monthly Budget</div>
-        <form className="login-box" onSubmit={formik.handleSubmit}>
-          {banner && (
-            <div
-              className={`form-banner ${
-                banner.type === "error"
-                  ? "form-banner-error"
-                  : "form-banner-success"
-              }`}
-            >
-              {banner.text}
+    <div className={formStyles.formCard}>
+      <h2 className={formStyles.formTitle}>{t("profile.title")}</h2>
+      <form className={formStyles.form} onSubmit={formik.handleSubmit}>
+        {banner && (
+          <div
+            className={`${formStyles.banner} ${
+              banner.type === "error"
+                ? formStyles.bannerError
+                : formStyles.bannerSuccess
+            }`}
+          >
+            {banner.text}
+          </div>
+        )}
+
+        <div className={formStyles.formGroup}>
+          <label htmlFor="monthlyIncome" className={formStyles.label}>
+            {t("profile.monthlyIncome")}
+          </label>
+          <input
+            id="monthlyIncome"
+            name="monthlyIncome"
+            className={formStyles.input}
+            type="number"
+            min="0"
+            placeholder={t("profile.monthlyIncomePlaceholder")}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            value={formik.values.monthlyIncome}
+          />
+          {formik.touched.monthlyIncome && formik.errors.monthlyIncome && (
+            <div className={formStyles.fieldError}>
+              {formik.errors.monthlyIncome}
             </div>
           )}
+        </div>
 
-          <div className="form-group">
-            <label htmlFor="monthlyIncome" className="email-and-password">
-              Monthly Income (₹):
-            </label>
-            <input
-              id="monthlyIncome"
-              name="monthlyIncome"
-              className="email-bar"
-              type="number"
-              min="0"
-              placeholder="Enter your monthly income"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.monthlyIncome}
-            />
-            {formik.touched.monthlyIncome && formik.errors.monthlyIncome && (
-              <div className="error">{formik.errors.monthlyIncome}</div>
-            )}
-          </div>
+        <div className={formStyles.formGroup}>
+          <label htmlFor="number" className={formStyles.label}>
+            {t("profile.number")}
+          </label>
+          <input
+            id="number"
+            name="number"
+            className={formStyles.input}
+            type="tel"
+            placeholder={t("profile.numberPlaceholder")}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            value={formik.values.number}
+          />
+          {formik.touched.number && formik.errors.number && (
+            <div className={formStyles.fieldError}>{formik.errors.number}</div>
+          )}
+        </div>
 
-          <div className="form-group">
-            <label htmlFor="number" className="email-and-password">
-              Phone Number:
-            </label>
-            <input
-              id="number"
-              name="number"
-              className="email-bar"
-              type="tel"
-              placeholder="Enter your phone number"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.number}
-            />
-            {formik.touched.number && formik.errors.number && (
-              <div className="error">{formik.errors.number}</div>
-            )}
-          </div>
+        <div className={formStyles.formGroup}>
+          <label htmlFor="emergencyEmail" className={formStyles.label}>
+            {t("profile.emergencyEmail")}
+          </label>
+          <input
+            id="emergencyEmail"
+            name="emergencyEmail"
+            className={formStyles.input}
+            type="email"
+            placeholder={t("profile.emergencyEmailPlaceholder")}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            value={formik.values.emergencyEmail}
+          />
+          {formik.touched.emergencyEmail && formik.errors.emergencyEmail && (
+            <div className={formStyles.fieldError}>
+              {formik.errors.emergencyEmail}
+            </div>
+          )}
+        </div>
 
-          <div className="form-group">
-            <label htmlFor="emergencyEmail" className="email-and-password">
-              Emergency Email:
-            </label>
-            <input
-              id="emergencyEmail"
-              name="emergencyEmail"
-              className="email-bar"
-              type="email"
-              placeholder="Enter your emergency email"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.emergencyEmail}
-            />
-            {formik.touched.emergencyEmail && formik.errors.emergencyEmail && (
-              <div className="error">{formik.errors.emergencyEmail}</div>
-            )}
-          </div>
+        <div className={formStyles.formGroup}>
+          <label htmlFor="emergencyNumber" className={formStyles.label}>
+            {t("profile.emergencyNumber")}
+          </label>
+          <input
+            id="emergencyNumber"
+            name="emergencyNumber"
+            className={formStyles.input}
+            type="tel"
+            placeholder={t("profile.emergencyNumberPlaceholder")}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            value={formik.values.emergencyNumber}
+          />
+          {formik.touched.emergencyNumber && formik.errors.emergencyNumber && (
+            <div className={formStyles.fieldError}>
+              {formik.errors.emergencyNumber}
+            </div>
+          )}
+        </div>
 
-          <div className="form-group">
-            <label htmlFor="emergencyNumber" className="email-and-password">
-              Emergency Number:
-            </label>
-            <input
-              id="emergencyNumber"
-              name="emergencyNumber"
-              className="email-bar"
-              type="tel"
-              placeholder="Enter your emergency phone number"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.emergencyNumber}
-            />
-            {formik.touched.emergencyNumber &&
-              formik.errors.emergencyNumber && (
-                <div className="error">{formik.errors.emergencyNumber}</div>
-              )}
-          </div>
+        <div className={formStyles.formGroup}>
+          <label htmlFor="age" className={formStyles.label}>
+            {t("profile.age")}
+          </label>
+          <input
+            id="age"
+            name="age"
+            className={formStyles.input}
+            type="number"
+            min="0"
+            placeholder={t("profile.agePlaceholder")}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            value={formik.values.age}
+          />
+          {formik.touched.age && formik.errors.age && (
+            <div className={formStyles.fieldError}>{formik.errors.age}</div>
+          )}
+        </div>
 
-          <div className="form-group">
-            <label htmlFor="age" className="email-and-password">
-              Age:
-            </label>
-            <input
-              id="age"
-              name="age"
-              className="email-bar"
-              type="number"
-              min="0"
-              placeholder="Enter your age"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.age}
-            />
-            {formik.touched.age && formik.errors.age && (
-              <div className="error">{formik.errors.age}</div>
-            )}
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="riskProfile" className="email-and-password">
-              Risk Profile:
-            </label>
-            <select
-              id="riskProfile"
-              name="riskProfile"
-              className="email-bar"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.riskProfile}
-            >
-              <option value="">Select risk profile</option>
-              <option value="Aggressive">Aggressive</option>
-              <option value="Balanced">Balanced</option>
-              <option value="Conservative">Conservative</option>
-            </select>
-            {formik.touched.riskProfile && formik.errors.riskProfile && (
-              <div className="error">{formik.errors.riskProfile}</div>
-            )}
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="bills" className="email-and-password">
-              Bills Budget (₹):
-            </label>
-            <input
-              id="bills"
-              name="bills"
-              className="email-bar"
-              type="number"
-              min="0"
-              placeholder="Enter budget for Bills (0 allowed)"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.bills}
-            />
-            {formik.touched.bills && formik.errors.bills && (
-              <div className="error">{formik.errors.bills}</div>
-            )}
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="food" className="email-and-password">
-              Food Budget (₹):
-            </label>
-            <input
-              id="food"
-              name="food"
-              className="email-bar"
-              type="number"
-              min="0"
-              placeholder="Enter budget for Food (0 allowed)"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.food}
-            />
-            {formik.touched.food && formik.errors.food && (
-              <div className="error">{formik.errors.food}</div>
-            )}
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="health" className="email-and-password">
-              Health Budget (₹):
-            </label>
-            <input
-              id="health"
-              name="health"
-              className="email-bar"
-              type="number"
-              min="0"
-              placeholder="Enter budget for Health (0 allowed)"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.health}
-            />
-            {formik.touched.health && formik.errors.health && (
-              <div className="error">{formik.errors.health}</div>
-            )}
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="lifestyle" className="email-and-password">
-              Lifestyle Budget (₹):
-            </label>
-            <input
-              id="lifestyle"
-              name="lifestyle"
-              className="email-bar"
-              type="number"
-              min="0"
-              placeholder="Enter budget for Lifestyle (0 allowed)"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.lifestyle}
-            />
-            {formik.touched.lifestyle && formik.errors.lifestyle && (
-              <div className="error">{formik.errors.lifestyle}</div>
-            )}
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="obligations" className="email-and-password">
-              Obligations Budget (₹):
-            </label>
-            <input
-              id="obligations"
-              name="obligations"
-              className="email-bar"
-              type="number"
-              min="0"
-              placeholder="Enter budget for Obligations (0 allowed)"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.obligations}
-            />
-            {formik.touched.obligations && formik.errors.obligations && (
-              <div className="error">{formik.errors.obligations}</div>
-            )}
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="transport" className="email-and-password">
-              Transport Budget (₹):
-            </label>
-            <input
-              id="transport"
-              name="transport"
-              className="email-bar"
-              type="number"
-              min="0"
-              placeholder="Enter budget for Transport (0 allowed)"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.transport}
-            />
-            {formik.touched.transport && formik.errors.transport && (
-              <div className="error">{formik.errors.transport}</div>
-            )}
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="misc" className="email-and-password">
-              Misc Budget (₹):
-            </label>
-            <input
-              id="misc"
-              name="misc"
-              className="email-bar"
-              type="number"
-              min="0"
-              placeholder="Enter budget for Misc (0 allowed)"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.misc}
-            />
-            {formik.touched.misc && formik.errors.misc && (
-              <div className="error">{formik.errors.misc}</div>
-            )}
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="savings" className="email-and-password">
-              Savings/Investments Budget (₹):
-            </label>
-            <input
-              id="savings"
-              name="savings"
-              className="email-bar"
-              type="number"
-              min="0"
-              placeholder="Enter budget for Savings/Investments (0 allowed)"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.savings}
-            />
-            {formik.touched.savings && formik.errors.savings && (
-              <div className="error">{formik.errors.savings}</div>
-            )}
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="duressPin" className="email-and-password">
-              Duress PIN (leave blank to keep unchanged):
-            </label>
-            <input
-              id="duressPin"
-              name="duressPin"
-              className="email-bar"
-              type="password"
-              inputMode="numeric"
-              autoComplete="new-password"
-              placeholder="Set or update Duress PIN"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.duressPin}
-            />
-            {formik.touched.duressPin && formik.errors.duressPin && (
-              <div className="error">{formik.errors.duressPin}</div>
-            )}
-          </div>
-
-          <button
-            type="submit"
-            className="sign-up"
-            disabled={formik.isSubmitting}
+        <div className={formStyles.formGroup}>
+          <label htmlFor="riskProfile" className={formStyles.label}>
+            {t("profile.riskProfile")}
+          </label>
+          <select
+            id="riskProfile"
+            name="riskProfile"
+            className={formStyles.select}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            value={formik.values.riskProfile}
           >
-            {formik.isSubmitting ? "Saving..." : "Save"}
-          </button>
-        </form>
-      </div>
+            <option value="">{t("profile.riskProfiles.selectType")}</option>
+            <option value="Aggressive">
+              {t("profile.riskProfiles.aggressive")}
+            </option>
+            <option value="Balanced">
+              {t("profile.riskProfiles.balanced")}
+            </option>
+            <option value="Conservative">
+              {t("profile.riskProfiles.conservative")}
+            </option>
+          </select>
+          {formik.touched.riskProfile && formik.errors.riskProfile && (
+            <div className={formStyles.fieldError}>
+              {formik.errors.riskProfile}
+            </div>
+          )}
+        </div>
+
+        {BUDGET_FIELD_KEYS.map(({ name, labelKey, placeholderKey }) => (
+          <div key={name} className={formStyles.formGroup}>
+            <label htmlFor={name} className={formStyles.label}>
+              {t(labelKey)}
+            </label>
+            <input
+              id={name}
+              name={name}
+              className={formStyles.input}
+              type="number"
+              min="0"
+              placeholder={t(placeholderKey)}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              value={formik.values[name]}
+            />
+            {formik.touched[name] && formik.errors[name] && (
+              <div className={formStyles.fieldError}>{formik.errors[name]}</div>
+            )}
+          </div>
+        ))}
+
+        <div className={formStyles.formGroup}>
+          <label htmlFor="duressPin" className={formStyles.label}>
+            {t("profile.duressPin")}
+          </label>
+          <input
+            id="duressPin"
+            name="duressPin"
+            className={formStyles.input}
+            type="password"
+            inputMode="numeric"
+            autoComplete="new-password"
+            placeholder={t("profile.duressPinPlaceholder")}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            value={formik.values.duressPin}
+          />
+          {formik.touched.duressPin && formik.errors.duressPin && (
+            <div className={formStyles.fieldError}>
+              {formik.errors.duressPin}
+            </div>
+          )}
+        </div>
+
+        <button
+          type="submit"
+          className={formStyles.primaryBtn}
+          disabled={formik.isSubmitting}
+        >
+          {formik.isSubmitting ? t("common.saving") : t("profile.submitButton")}
+        </button>
+      </form>
     </div>
   );
 }

@@ -4,14 +4,13 @@
     "pageNotFound": "पेज नहीं मिला",
     "loading": "लोड हो रहा है..."
   },
-
   "landing": {
     "welcome": "लेखा में आपका स्वागत है !",
     "logout": "लॉग आउट",
     "demoAccount": "डेमो अकाउंट इस्तेमाल करें",
-    "signUp": "साइन अप"
+    "signUp": "साइन अप",
+    "login": "लॉगिन"
   },
-
   "login": {
     "title": "लॉगिन",
     "email": "ईमेल:",
@@ -33,7 +32,6 @@
       "backToLogin": "लॉगिन पर वापस जाएं"
     }
   },
-
   "signup": {
     "title": "साइन अप",
     "name": "नाम:",
@@ -47,9 +45,9 @@
     "rememberMe": "मुझे याद रखें",
     "hasAccount": "पहले से अकाउंट है?",
     "loginLink": "लॉगिन",
-    "submitButton": "साइन अप करें"
+    "submitButton": "साइन अप करें",
+    "showPassword": "पासवर्ड दिखाएं"
   },
-
   "validation": {
     "required": "आवश्यक",
     "invalidEmail": "अमान्य ईमेल पता",
@@ -64,9 +62,17 @@
     "cannotExceedTotal": "कुल राशि से अधिक नहीं हो सकता",
     "emiGreaterThanZero": "EMI 0 से अधिक होनी चाहिए",
     "requiredForTransfers": "ट्रांसफर के लिए आवश्यक",
-    "enterValidGrams": "सही ग्राम दर्ज करें"
+    "enterValidGrams": "सही ग्राम दर्ज करें",
+    "minChars6": "पासवर्ड कम से कम 6 अक्षरों का होना चाहिए",
+    "maxChars80": "80 अक्षर या उससे कम होने चाहिए",
+    "maxChars128": "128 अक्षर या उससे कम होने चाहिए",
+    "maxChars150": "150 अक्षर या उससे कम होने चाहिए",
+    "maxChars200": "200 अक्षर या उससे कम होने चाहिए",
+    "selectAssetType": "कृपया संपत्ति का प्रकार चुनें",
+    "selectCategory": "कृपया एक श्रेणी चुनें",
+    "selectInvestment": "कृपया रिडीम करने के लिए निवेश चुनें",
+    "enterValidAge": "सही आयु दर्ज करें"
   },
-
   "dashboard": {
     "financialHealthScore": "वित्तीय स्वास्थ्य स्कोर",
     "manageWealth": "संपत्ति प्रबंधन",
@@ -93,14 +99,14 @@
     "savingsInvestments": "बचत/निवेश",
     "transport": "परिवहन",
     "Bills": "बिल",
-    "Housing": "आवास और उपयोगिताएं",
-    "Financial": "वित्तीय दायित्व",
     "Food": "भोजन",
     "Health": "स्वास्थ्य",
     "Lifestyle": "जीवनशैली",
+    "Housing": "आवास और उपयोगिताएं",
     "Miscellaneous": "विविध",
     "Obligations": "दायित्व",
     "Savings": "बचत/निवेश",
+    "Financial": "वित्तीय दायित्व",
     "Transportation": "परिवहन",
     "Investment": "निवेश",
     "Transfer": "हस्तांतरण",
@@ -119,15 +125,20 @@
       "contact": "संपर्क करें",
       "blog": "ब्लॉग",
       "contactUs": "संपर्क करें",
-      "address": "221B बेकर स्ट्रीट, लंदन, NW1",
+      "address": "लेखा वित्तीय प्रबंधन — व्यक्तिगत संपत्ति और सुरक्षा",
       "policy": "नीति",
       "cookiePolicy": "कुकी नीति",
       "returnPolicy": "वापसी नीति",
       "securityPolicy": "सुरक्षा नीति",
       "copyright": "©कॉपीराइट सर्वाधिकार सुरक्षित"
-    }
+    },
+    "Gold": "सोना",
+    "Flagged": "चिह्नित",
+    "Fake-Success": "पूर्ण",
+    "critical": "गंभीर",
+    "noTransactionsYet": "अभी तक कोई लेन-देन नहीं",
+    "manageWealthDefault": "एकमुश्त निवेश, SIP और ट्रांसफर प्रबंधित करने के लिए क्लिक करें।"
   },
-
   "netWorth": {
     "title": "संपत्ति जोड़ें",
     "assetType": "संपत्ति का प्रकार:",
@@ -136,15 +147,22 @@
     "assetTypePlaceholder": "संपत्ति का प्रकार दर्ज करें (जैसे- सोना, पैसा, आदि)",
     "assetValuePlaceholder": "संपत्ति का मूल्य दर्ज करें (जैसे- 20000)",
     "holdingPlaceholder": "धारक दर्ज करें (जैसे- बैंक, व्यक्तिगत, आदि)",
-    "submitButton": "संपत्ति जोड़ें"
+    "submitButton": "संपत्ति जोड़ें",
+    "updateTitle": "संपत्ति अपडेट करें",
+    "updatedValue": "अपडेटेड मूल्य (₹):",
+    "amountToAdd": "जोड़ने की राशि (₹):",
+    "selectAssetType": "संपत्ति प्रकार चुनें",
+    "empty": "अभी तक कोई संपत्ति दर्ज नहीं है। नीचे अपनी पहली संपत्ति जोड़ें।",
+    "addedSuccess": "संपत्ति सफलतापूर्वक जोड़ी गई।",
+    "updatedSuccess": "संपत्ति सफलतापूर्वक अपडेट की गई।",
+    "deletedSuccess": "संपत्ति हटा दी गई।"
   },
-
   "monthlyExpenses": {
     "title": "खर्च ट्रैक करें",
     "amount": "राशि:",
     "description": "विवरण:",
     "category": "खर्च श्रेणी:",
-    "amountPlaceholder": "राशि दर्ज करें (जैसे- 20000)",
+    "amountPlaceholder": "खर्च राशि दर्ज करें (जैसे: 500)",
     "descriptionPlaceholder": "जैसे: चाय गरम, मॉल",
     "categoryDefault": "श्रेणी चुनें",
     "categories": {
@@ -157,9 +175,15 @@
       "savings": "बचत और निवेश",
       "misc": "विविध"
     },
-    "submitButton": "खर्च ट्रैक करें"
+    "submitButton": "खर्च ट्रैक करें",
+    "overviewTitle": "खर्च",
+    "noExpensesMonth": "इस महीने अभी तक कोई खर्च दर्ज नहीं किया गया है।",
+    "tableDate": "तिथि",
+    "tableCategory": "श्रेणी",
+    "tableDescription": "विवरण",
+    "tableAmount": "राशि",
+    "recordedSuccess": "खर्च दर्ज किया गया और बैंक खाते से घटाया गया।"
   },
-
   "wealth": {
     "lumpsum": "एकमुश्त निवेश",
     "sip": "व्यवस्थित निवेश योजना (SIP)",
@@ -188,7 +212,13 @@
       "decision": "निर्णय:",
       "risk": "जोखिम:",
       "reason": "कारण:",
-      "alternative": "विकल्प:"
+      "alternative": "विकल्प:",
+      "verdictTitle": "हिसाब गेटकीपर निर्णय",
+      "riskSuffix": "जोखिम",
+      "riskLevel": "जोखिम स्तर:",
+      "analysis": "विश्लेषण:",
+      "impact": "लेन-देन के बाद प्रभाव:",
+      "fillFieldsError": "हिसाब से पूछने से पहले कृपया आवश्यक फ़ील्ड और राशि भरें।"
     },
     "lumpsumForm": {
       "title": "एकमुश्त निवेश",
@@ -196,7 +226,12 @@
       "purchaseDate": "खरीद तिथि:",
       "amountPlaceholder": "राशि दर्ज करें (जैसे: 50000)",
       "fundNamePlaceholder": "जैसे: एक्सिस ब्लूचिप फंड, रिलायंस, SGB",
-      "submitButton": "एकमुश्त निवेश करें"
+      "submitButton": "एकमुश्त निवेश करें",
+      "tableTitle": "आपके एकमुश्त निवेश",
+      "invested": "निवेशित",
+      "units": "यूनिट्स",
+      "currentValue": "वर्तमान मूल्य",
+      "returns": "रिटर्न"
     },
     "sipForm": {
       "title": "SIP सेटअप करें",
@@ -209,7 +244,13 @@
       "dateSuffixNd": "तारीख को हर महीने",
       "dateSuffixRd": "तारीख को हर महीने",
       "dateSuffixTh": "तारीख को हर महीने",
-      "submitButton": "SIP शुरू करें"
+      "submitButton": "SIP शुरू करें",
+      "tableTitle": "आपकी SIP योजनाएं",
+      "monthly": "मासिक",
+      "sipDateCol": "SIP तिथि",
+      "started": "शुरू तिथि",
+      "statusUpdated": "SIP स्थिति अपडेट की गई।",
+      "deleted": "SIP हटा दी गई।"
     },
     "transferForm": {
       "title": "ट्रांसफर / निकासी",
@@ -244,10 +285,18 @@
       "transactionDate": "लेन-देन तिथि:",
       "transferButton": "ट्रांसफर करें",
       "redeemButton": "संपत्ति रिडीम करें",
-      "submitButton": "सबमिट करें"
+      "submitButton": "सबमिट करें",
+      "makeTransaction": "खर्च लेन-देन करें",
+      "makeTransactionButton": "लेन-देन करें",
+      "noActiveInvestments": "रिडीम करने के लिए कोई सक्रिय निवेश नहीं है। पहले एकमुश्त निवेश करें।",
+      "available": "उपलब्ध"
+    },
+    "cards": {
+      "lumpsumDesc": "लंबी अवधि में अपनी संपत्ति बढ़ाने के लिए एकमुश्त निवेश करें।",
+      "sipDesc": "अनुशासित निवेश का लाभ उठाने के लिए हर महीने एक निश्चित राशि निवेश करें।",
+      "transferDesc": "खातों के बीच पैसे ट्रांसफर करें या अपने निवेश की राशि तुरंत निकालें।"
     }
   },
-
   "debt": {
     "title": "ऋण जोड़ें",
     "debtName": "ऋण का नाम:",
@@ -259,9 +308,16 @@
     "remainingPlaceholder": "जैसे: 350000",
     "emiPlaceholder": "जैसे: 15000",
     "submitButton": "ऋण जोड़ें",
-    "paidOff": "चुकाया गया: "
+    "paidOff": "चुकाया गया: ",
+    "updateTitle": "ऋण अपडेट करें",
+    "saveChanges": "ऋण परिवर्तन सहेजें",
+    "payEmi": "EMI चुकाएं",
+    "empty": "कोई सक्रिय ऋण दर्ज नहीं है।",
+    "addedSuccess": "ऋण सफलतापूर्वक जोड़ा गया।",
+    "updatedSuccess": "ऋण सफलतापूर्वक अपडेट किया गया।",
+    "deletedSuccess": "ऋण हटा दिया गया।",
+    "emiPaidSuccess": "EMI भुगतान दर्ज किया गया।"
   },
-
   "goals": {
     "title": "वित्तीय लक्ष्य निर्धारित करें",
     "goalName": "लक्ष्य का नाम:",
@@ -277,9 +333,15 @@
       "medium": "मध्यम",
       "low": "निम्न"
     },
-    "submitButton": "लक्ष्य निर्धारित करें"
+    "submitButton": "लक्ष्य निर्धारित करें",
+    "updateTitle": "वित्तीय लक्ष्य अपडेट करें",
+    "saveChanges": "लक्ष्य परिवर्तन सहेजें",
+    "editProgress": "संपादित / प्रगति अपडेट करें",
+    "empty": "अभी तक कोई वित्तीय लक्ष्य नहीं है। नीचे अपना पहला लक्ष्य बनाएं।",
+    "addedSuccess": "लक्ष्य सफलतापूर्वक जोड़ा गया।",
+    "updatedSuccess": "लक्ष्य सफलतापूर्वक अपडेट किया गया।",
+    "deletedSuccess": "लक्ष्य हटा दिया गया।"
   },
-
   "profile": {
     "title": "मासिक बजट निर्धारित करें",
     "monthlyIncome": "मासिक आय:",
@@ -294,7 +356,7 @@
     "agePlaceholder": "अपनी आयु दर्ज करें",
     "riskProfile": "जोखिम प्रोफ़ाइल:",
     "riskProfiles": {
-      "selectType": "प्रकार चुनें",
+      "selectType": "जोखिम प्रोफ़ाइल चुनें",
       "aggressive": "आक्रामक",
       "balanced": "संतुलित",
       "conservative": "रूढ़िवादी"
@@ -317,9 +379,11 @@
       "misc": "विविध बजट:",
       "miscPlaceholder": "विविध का बजट दर्ज करें"
     },
-    "submitButton": "सहेजें"
+    "submitButton": "सहेजें",
+    "duressPin": "ड्यूरेस पिन (अपरिवर्तित रखने के लिए खाली छोड़ें):",
+    "duressPinPlaceholder": "ड्यूरेस पिन सेट या अपडेट करें",
+    "savedSuccess": "प्रोफ़ाइल और मासिक बजट सफलतापूर्वक सहेजे गए।"
   },
-
   "chatbot": {
     "askHisaab": "हिसाब से पूछें",
     "subtitle": "आपका वित्तीय सहायक",
@@ -336,7 +400,6 @@
       "investmentsPrompt": "मेरे निवेश का विश्लेषण करें।"
     }
   },
-
   "transactionOtp": {
     "title": "जारी रखने के लिए सत्यापित करें",
     "message": "इस लेन-देन की पुष्टि के लिए हमने एक सत्यापन कोड ईमेल किया है।",
@@ -345,7 +408,6 @@
     "verifyButton": "सत्यापित करें",
     "cancelButton": "रद्द करें"
   },
-
   "cards": {
     "asset": {
       "value": "मूल्य :",
@@ -361,11 +423,83 @@
       "targetAmount": "लक्ष्य राशि :",
       "deadline": "समय सीमा :",
       "progress": "प्रगति :",
-      "priority": "प्राथमिकता :"
+      "priority": "प्राथमिकता :",
+      "saved": "बचत :"
     },
     "transaction": {
       "amount": "राशि :",
-      "date": "तिथि :"
+      "date": "तिथि :",
+      "note": "विवरण :",
+      "status": "स्थिति :",
+      "reportButton": "लेन-देन रिपोर्ट करें",
+      "reportTooltip": "धोखाधड़ी के रूप में रिपोर्ट करें",
+      "empty": "अभी तक कोई लेन-देन दर्ज नहीं है।",
+      "loading": "लेन-देन लोड हो रहे हैं..."
     }
+  },
+  "common": {
+    "edit": "संपादित करें",
+    "delete": "हटाएं",
+    "cancel": "रद्द करें",
+    "cancelEdit": "संपादन रद्द करें",
+    "saveChanges": "परिवर्तन सहेजें",
+    "saving": "सहेजा जा रहा है...",
+    "loading": "लोड हो रहा है...",
+    "signingIn": "साइन इन हो रहा है...",
+    "creatingAccount": "खाता बनाया जा रहा है...",
+    "recording": "दर्ज किया जा रहा है...",
+    "reviewing": "समीक्षा हो रही है...",
+    "actions": "कार्रवाई",
+    "status": "स्थिति",
+    "date": "तिथि",
+    "type": "प्रकार",
+    "total": "कुल",
+    "pause": "रोकें",
+    "resume": "पुनः शुरू करें",
+    "stop": "बंद करें"
+  },
+  "sidebar": {
+    "home": "होम",
+    "goals": "लक्ष्य",
+    "debt": "ऋण",
+    "darkMode": "डार्क मोड",
+    "lightMode": "लाइट मोड"
+  },
+  "summary": {
+    "netWorth": "कुल संपत्ति",
+    "bankBalance": "बैंक बैलेंस",
+    "investedAssets": "निवेशित संपत्ति",
+    "totalDebt": "कुल ऋण",
+    "monthlySurplus": "मासिक बचत अधिशेष (SIP)",
+    "savingsRate": "बचत दर",
+    "emergencyBuffer": "आपातकालीन बफर",
+    "monthsShort": "माह",
+    "cashflowBreakdown": "नकदी प्रवाह विवरण",
+    "monthlyIncome": "मासिक आय:",
+    "expenses": "खर्च:",
+    "monthlyEmi": "मासिक EMI:",
+    "activeDebts": "सक्रिय ऋण",
+    "debtFree": "✓ 100% ऋण मुक्त",
+    "emiShort": "EMI",
+    "goalsTargets": "लक्ष्य और टारगेट",
+    "noActiveGoals": "कोई सक्रिय लक्ष्य नहीं",
+    "of": "/"
+  },
+  "healthScorePage": {
+    "calculating": "आपके वित्तीय स्वास्थ्य स्कोर की गणना हो रही है...",
+    "empty": "अपना विस्तृत स्वास्थ्य स्कोर विवरण देखने के लिए प्रोफ़ाइल, संपत्ति या खर्च पूरा करें।"
+  },
+  "reportModal": {
+    "whatHappened": "क्या हुआ था?",
+    "instructions": "घटना का संक्षेप में वर्णन करें — आपसे कैसे संपर्क किया गया, क्या साझा किया गया, या अन्य प्रासंगिक जानकारी। यह आपकी रिपोर्ट में शामिल होगा।",
+    "placeholder": "उदा. बैंक के नाम पर कॉल आया जिसमें UPI पिन सत्यापित करने को कहा गया...",
+    "continueBtn": "आगे बढ़ें",
+    "generating": "आपकी घटना रिपोर्ट तैयार हो रही है...",
+    "generatedTitle": "रिपोर्ट तैयार है",
+    "generatedText": "आपकी धोखाधड़ी घटना रिपोर्ट तैयार है। शिकायत दर्ज करने के लिए इसे डाउनलोड करें।",
+    "downloadBtn": "PDF डाउनलोड करें",
+    "errorTitle": "कुछ गलत हो गया",
+    "errorText": "हम आपकी रिपोर्ट तैयार नहीं कर सके। कृपया पुनः प्रयास करें।",
+    "closeBtn": "बंद करें"
   }
 }

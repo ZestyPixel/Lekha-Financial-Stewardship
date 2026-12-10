@@ -1,22 +1,26 @@
 import { useState, useEffect, useMemo } from "react";
 import { useFormik } from "formik";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/useAuth";
 import { useFinance } from "../../context/useFinance";
 import {
   formatCurrency,
   filterCurrentMonthExpenses,
+  getNumberLocale,
 } from "../../utils/functions";
+import formStyles from "../../styles/forms.module.css";
+import styles from "./MonthlyExpenses.module.css";
 
 export default function MonthlyExpenses() {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.resolvedLanguage || i18n.language;
+  const locale = getNumberLocale(lang);
   const { requestWithAuth } = useAuth();
   const { transactions, refreshFinanceData } = useFinance();
   const [banner, setBanner] = useState(null);
 
   useEffect(() => {
-    window.scroll({
-      top: 0,
-      behavior: "smooth",
-    });
+    window.scroll({ top: 0, behavior: "smooth" });
   }, []);
 
   const currentMonthExpenses = useMemo(() => {
@@ -47,17 +51,17 @@ export default function MonthlyExpenses() {
       !Number.isFinite(numericAmount) ||
       numericAmount <= 0
     ) {
-      errors.amount = "Enter an expense amount greater than 0";
+      errors.amount = t("validation.amountGreaterThanZero");
     }
 
     if (!values.description || !values.description.trim()) {
-      errors.description = "Required";
+      errors.description = t("validation.required");
     } else if (values.description.trim().length > 200) {
-      errors.description = "Must be 200 characters or less";
+      errors.description = t("validation.maxChars200");
     }
 
     if (!values.category) {
-      errors.category = "Please select a category";
+      errors.category = t("validation.selectCategory");
     }
 
     return errors;
@@ -90,7 +94,7 @@ export default function MonthlyExpenses() {
           resetForm();
           setBanner({
             type: "success",
-            text: "Expense recorded and deducted from Bank Account.",
+            text: t("monthlyExpenses.recordedSuccess"),
           });
         } else {
           setBanner({
@@ -107,50 +111,47 @@ export default function MonthlyExpenses() {
     },
   });
 
-  const currentMonthLabel = new Date().toLocaleDateString("en-IN", {
+  const currentMonthLabel = new Date().toLocaleDateString(locale, {
     month: "long",
     year: "numeric",
   });
 
   return (
     <div>
-      <div className="expense-overview-box">
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: "8px",
-          }}
-        >
-          <h3 style={{ margin: 0 }}>Expenses — {currentMonthLabel}</h3>
-          <strong>Total: {formatCurrency(totalMonthSpent)}</strong>
+      <div className={styles.overviewBox}>
+        <div className={styles.overviewHeader}>
+          <h3 className={styles.overviewTitle}>
+            {t("monthlyExpenses.overviewTitle")} — {currentMonthLabel}
+          </h3>
+          <strong>
+            {t("dashboard.total")} {formatCurrency(totalMonthSpent, lang)}
+          </strong>
         </div>
 
         {Object.keys(categoryTotals).length > 0 && (
-          <div className="expense-category-pills">
+          <div className={styles.categoryPills}>
             {Object.entries(categoryTotals).map(([cat, sum]) => (
-              <span key={cat} className="expense-pill">
-                {cat}: {formatCurrency(sum)}
+              <span key={cat} className={styles.pill}>
+                {t(`dashboard.${cat}`, { defaultValue: cat })}:{" "}
+                {formatCurrency(sum, lang)}
               </span>
             ))}
           </div>
         )}
 
         {currentMonthExpenses.length === 0 ? (
-          <p style={{ opacity: 0.75, marginTop: "12px", marginBottom: 0 }}>
-            No expenses recorded for {currentMonthLabel} yet.
+          <p className={styles.emptyText}>
+            {t("monthlyExpenses.noExpensesMonth")}
           </p>
         ) : (
-          <div style={{ overflowX: "auto", marginTop: "12px" }}>
-            <table className="expense-list-table">
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
               <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>Category</th>
-                  <th>Description</th>
-                  <th>Amount</th>
+                  <th>{t("monthlyExpenses.tableDate")}</th>
+                  <th>{t("monthlyExpenses.tableCategory")}</th>
+                  <th>{t("monthlyExpenses.tableDescription")}</th>
+                  <th>{t("monthlyExpenses.tableAmount")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -158,12 +159,16 @@ export default function MonthlyExpenses() {
                   <tr key={tx._id || `exp-${idx}`}>
                     <td>
                       {tx.createdAt
-                        ? new Date(tx.createdAt).toLocaleDateString("en-IN")
+                        ? new Date(tx.createdAt).toLocaleDateString(locale)
                         : "—"}
                     </td>
-                    <td>{tx.category}</td>
+                    <td>
+                      {t(`dashboard.${tx.category}`, {
+                        defaultValue: tx.category,
+                      })}
+                    </td>
                     <td>{tx.description || "—"}</td>
-                    <td>{formatCurrency(tx.amount)}</td>
+                    <td>{formatCurrency(tx.amount, lang)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -172,94 +177,118 @@ export default function MonthlyExpenses() {
         )}
       </div>
 
-      <div className="box">
-        <div className="login-title">Track Expense</div>
-        <form className="login-box" onSubmit={formik.handleSubmit}>
+      <div className={formStyles.formCard}>
+        <h2 className={formStyles.formTitle}>{t("monthlyExpenses.title")}</h2>
+        <form className={formStyles.form} onSubmit={formik.handleSubmit}>
           {banner && (
             <div
-              className={`form-banner ${
+              className={`${formStyles.banner} ${
                 banner.type === "error"
-                  ? "form-banner-error"
-                  : "form-banner-success"
+                  ? formStyles.bannerError
+                  : formStyles.bannerSuccess
               }`}
             >
               {banner.text}
             </div>
           )}
 
-          <div className="form-group">
-            <label htmlFor="amount" className="email-and-password">
-              Amount (₹):
+          <div className={formStyles.formGroup}>
+            <label htmlFor="amount" className={formStyles.label}>
+              {t("monthlyExpenses.amount")}
             </label>
             <input
               id="amount"
               name="amount"
-              className="email-bar"
+              className={formStyles.input}
               type="number"
-              placeholder="Enter expense amount (Ex: 500)"
+              placeholder={t("monthlyExpenses.amountPlaceholder")}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.amount}
             />
             {formik.touched.amount && formik.errors.amount && (
-              <div className="error">{formik.errors.amount}</div>
+              <div className={formStyles.fieldError}>
+                {formik.errors.amount}
+              </div>
             )}
           </div>
 
-          <div className="form-group">
-            <label htmlFor="description" className="email-and-password">
-              Description:
+          <div className={formStyles.formGroup}>
+            <label htmlFor="description" className={formStyles.label}>
+              {t("monthlyExpenses.description")}
             </label>
             <input
               id="description"
               name="description"
-              className="email-bar"
+              className={formStyles.input}
               type="text"
-              placeholder="Ex: Chai Garam, Groceries, Electricity Bill"
+              placeholder={t("monthlyExpenses.descriptionPlaceholder")}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.description}
             />
             {formik.touched.description && formik.errors.description && (
-              <div className="error">{formik.errors.description}</div>
+              <div className={formStyles.fieldError}>
+                {formik.errors.description}
+              </div>
             )}
           </div>
 
-          <div className="form-group">
-            <label htmlFor="category" className="email-and-password">
-              Expense Category:
+          <div className={formStyles.formGroup}>
+            <label htmlFor="category" className={formStyles.label}>
+              {t("monthlyExpenses.category")}
             </label>
             <select
               id="category"
               name="category"
-              className="email-bar"
+              className={formStyles.select}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.category}
             >
               <option value="" disabled>
-                Select a category
+                {t("monthlyExpenses.categoryDefault")}
               </option>
-              <option value="Housing">Housing & Utilities</option>
-              <option value="Food">Food & Dining</option>
-              <option value="Transportation">Transportation</option>
-              <option value="Lifestyle">Lifestyle & Leisure</option>
-              <option value="Health">Health & Wellness</option>
-              <option value="Financial">Financial Obligations</option>
-              <option value="Savings">Savings & Investments</option>
-              <option value="Miscellaneous">Miscellaneous</option>
+              <option value="Housing">
+                {t("monthlyExpenses.categories.housing")}
+              </option>
+              <option value="Food">
+                {t("monthlyExpenses.categories.food")}
+              </option>
+              <option value="Transportation">
+                {t("monthlyExpenses.categories.transportation")}
+              </option>
+              <option value="Lifestyle">
+                {t("monthlyExpenses.categories.lifestyle")}
+              </option>
+              <option value="Health">
+                {t("monthlyExpenses.categories.health")}
+              </option>
+              <option value="Financial">
+                {t("monthlyExpenses.categories.financial")}
+              </option>
+              <option value="Savings">
+                {t("monthlyExpenses.categories.savings")}
+              </option>
+              <option value="Miscellaneous">
+                {t("monthlyExpenses.categories.misc")}
+              </option>
             </select>
             {formik.touched.category && formik.errors.category && (
-              <div className="error">{formik.errors.category}</div>
+              <div className={formStyles.fieldError}>
+                {formik.errors.category}
+              </div>
             )}
           </div>
 
           <button
             type="submit"
-            className="sign-up"
+            className={formStyles.primaryBtn}
             disabled={formik.isSubmitting}
           >
-            {formik.isSubmitting ? "Recording..." : "Track Expense"}
+            {formik.isSubmitting
+              ? t("common.recording")
+              : t("monthlyExpenses.submitButton")}
           </button>
         </form>
       </div>

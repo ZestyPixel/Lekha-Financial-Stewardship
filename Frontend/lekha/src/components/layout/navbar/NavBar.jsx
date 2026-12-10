@@ -1,5 +1,6 @@
+import { Menu, UserCircle } from "lucide-react";
 import { useAuth } from "../../../context/useAuth";
-import "./NavBar.css";
+import styles from "./NavBar.module.css";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -11,30 +12,32 @@ export default function Navbar({ onToggleSidebar, onCloseSidebar }) {
     i18n.changeLanguage(e.target.value);
   };
 
-  const handleLogout = () => {
-    logout();
-  };
-
   return (
-    <div className="header">
-      <div className="left">
-        <button className="hamburger-button" onClick={onToggleSidebar}>
-          <img
-            className="hamburger-icon"
-            src="/images/dehaze_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg"
-            alt="menu"
-          />
-          <div className="tooltip">{t("app.title")}</div>
+    <div className={styles.header}>
+      <div className={styles.left}>
+        <button
+          className={styles.iconBtn}
+          type="button"
+          onClick={onToggleSidebar}
+          aria-label="Toggle navigation menu"
+        >
+          <Menu size={24} />
+          <div className={styles.tooltip}>{t("app.title")}</div>
         </button>
       </div>
-      <div className="middle">
-        <p className="title">{t("app.title")}</p>
+
+      <div className={styles.middle}>
+        <Link to="/homepage" onClick={onCloseSidebar}>
+          <p className={styles.title}>{t("app.title")}</p>
+        </Link>
       </div>
-      <div className="right">
+
+      <div className={styles.right}>
         <select
-          className="lang-switcher"
-          value={i18n.language}
+          className={styles.langSwitcher}
+          value={i18n.resolvedLanguage || "en"}
           onChange={changeLanguage}
+          aria-label="Select language"
         >
           <option value="en">EN</option>
           <option value="hi">हि</option>
@@ -43,17 +46,19 @@ export default function Navbar({ onToggleSidebar, onCloseSidebar }) {
           <option value="pn">ਪੰ</option>
           <option value="ur">اُ</option>
         </select>
-        <Link to={"/profile"} onClick={onCloseSidebar}>
-          <button className="profile-button" type="button">
-            <img
-              className="profile-icon"
-              src="/images/Fa-Team-Fontawesome-FontAwesome-Circle-User.svg"
-              alt="profile"
-            />
-            <div className="tooltip">{t("profile.title")}</div>
+
+        <Link to="/profile" onClick={onCloseSidebar}>
+          <button
+            className={styles.iconBtn}
+            type="button"
+            aria-label={t("profile.title")}
+          >
+            <UserCircle size={26} />
+            <div className={styles.tooltip}>{t("profile.title")}</div>
           </button>
         </Link>
-        <button className="log" onClick={handleLogout}>
+
+        <button className={styles.logoutBtn} type="button" onClick={logout}>
           {t("landing.logout")}
         </button>
       </div>

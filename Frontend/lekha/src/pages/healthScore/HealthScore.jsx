@@ -1,12 +1,14 @@
-import "./HealthScore.css";
+import { useTranslation } from "react-i18next";
+import styles from "./HealthScore.module.css";
 import { useFinance } from "../../context/useFinance";
 import Loading from "../../components/loading/Loading";
 
 export default function HealthScore() {
+  const { t } = useTranslation("translation", { keyPrefix: "healthScorePage" });
   const { scoreData, loading } = useFinance();
 
   if (loading && !scoreData) {
-    return <Loading text="Calculating your financial health score..." />;
+    return <Loading text={t("calculating")} />;
   }
 
   const reasons = Array.isArray(scoreData?.breakdown)
@@ -14,21 +16,18 @@ export default function HealthScore() {
     : [];
 
   return (
-    <div className="division">
+    <div className={styles.division}>
       {reasons.length === 0 ? (
-        <p style={{ textAlign: "center", opacity: 0.75, padding: "2rem" }}>
-          Complete your profile, assets, or expenses to see your detailed health
-          score breakdown.
-        </p>
+        <p className={styles.emptyState}>{t("empty")}</p>
       ) : (
-        <ul>
+        <ul className={styles.list}>
           {reasons.map((el, i) => {
-            let type = "";
-            if (el.startsWith("+")) type = "green";
-            else if (el.startsWith("~")) type = "orange";
-            else if (el.startsWith("-")) type = "red";
+            let tone = "";
+            if (el.startsWith("+")) tone = styles.green;
+            else if (el.startsWith("~")) tone = styles.orange;
+            else if (el.startsWith("-")) tone = styles.red;
             return (
-              <li key={i} className={`reason ${type}`}>
+              <li key={i} className={`${styles.reason} ${tone}`}>
                 {el}
               </li>
             );

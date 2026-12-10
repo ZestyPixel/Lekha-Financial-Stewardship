@@ -1,10 +1,14 @@
+import { useTranslation } from "react-i18next";
+import cardStyles from "../../styles/cards.module.css";
+
 export default function StartSIP({ Title }) {
+  const { t } = useTranslation("translation", { keyPrefix: "wealth" });
   return (
-    <div className="Total-expenses card">
-      <div className="heading">{Title}</div>
-      <p className="Total-expense-amount-wealth ">
-        Invest a fixed amount every month to benefit from disciplined investing.
-      </p>
+    <div className={`${cardStyles.blueCard} ${cardStyles.blueCardFixed}`}>
+      <div>
+        <div className={cardStyles.cardHeading}>{Title || t("sip")}</div>
+        <p className={cardStyles.cardBody}>{t("cards.sipDesc")}</p>
+      </div>
     </div>
   );
 }

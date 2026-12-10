@@ -1,16 +1,14 @@
-import "./HealthScore.css";
 import { useTranslation } from "react-i18next";
 import { useFinance } from "../../../context/useFinance";
-
-const localeMap = {
-  en: "en-IN",
-  hi: "hi-IN",
-  bn: "bn-IN",
-  mr: "mr-IN",
-};
+import { getNumberLocale } from "../../../utils/functions";
+import cardStyles from "../../../styles/cards.module.css";
+import styles from "./HealthScore.module.css";
 
 export default function HealthScore({ scoreData: propScoreData }) {
-  const { t, i18n } = useTranslation("translation", { keyPrefix: "dashboard" });
+  const { t } = useTranslation();
+  const { t: tDash, i18n } = useTranslation("translation", {
+    keyPrefix: "dashboard",
+  });
   const { scoreData: contextScoreData } = useFinance();
 
   const resolvedScoreData = propScoreData ?? contextScoreData;
@@ -20,46 +18,48 @@ export default function HealthScore({ scoreData: propScoreData }) {
     : 0;
 
   const getScoreConfig = (val) => {
-    if (val >= 80) return { label: t("excellent"), color: "#4ade80" };
-    if (val >= 60) return { label: t("good"), color: "#a3e635" };
-    if (val >= 40) return { label: t("fair"), color: "#fbbf24" };
-    if (val >= 20) return { label: t("poor"), color: "#fb923c" };
-    return { label: "Critical", color: "#f87171" };
+    if (val >= 80) return { label: tDash("excellent"), color: "#4ade80" };
+    if (val >= 60) return { label: tDash("good"), color: "#a3e635" };
+    if (val >= 40) return { label: tDash("fair"), color: "#fbbf24" };
+    if (val >= 20) return { label: tDash("poor"), color: "#fb923c" };
+    return { label: tDash("critical"), color: "#f87171" };
   };
 
   const { label, color } = getScoreConfig(score);
 
-  const locale = localeMap[i18n.language] || "en-IN";
+  const locale = getNumberLocale(i18n.resolvedLanguage || i18n.language);
   const formattedScore = new Intl.NumberFormat(locale).format(score);
   const formattedMax = new Intl.NumberFormat(locale).format(100);
   const formattedZero = new Intl.NumberFormat(locale).format(0);
 
   return (
-    <div className="health-card Total-expenses-trans card-trans card">
-      <div className="heading-trans">{t("financialHealthScore")}</div>
+    <div className={`${cardStyles.blueCard} ${cardStyles.blueCardFixed}`}>
+      <div className={cardStyles.cardHeading}>
+        {tDash("financialHealthScore")}
+      </div>
 
-      <div className="score-row">
-        <span className="score-number" style={{ color }}>
+      <div className={styles.scoreRow}>
+        <span className={styles.scoreNumber} style={{ color }}>
           {resolvedScoreData ? formattedScore : "—"}
         </span>
 
-        <div className="score-info">
-          <span className="score-max">/{formattedMax}</span>
-          <span className="score-label" style={{ color }}>
-            {resolvedScoreData ? label : "Loading..."}
+        <div className={styles.scoreInfo}>
+          <span className={styles.scoreMax}>/{formattedMax}</span>
+          <span className={styles.scoreLabel} style={{ color }}>
+            {resolvedScoreData ? label : t("common.loading")}
           </span>
         </div>
       </div>
 
-      <div className="progress-section">
-        <div className="progress-labels">
+      <div className={styles.progressSection}>
+        <div className={styles.progressLabels}>
           <span>{formattedZero}</span>
           <span>{formattedMax}</span>
         </div>
 
-        <div className="progress-bar">
+        <div className={styles.progressBar}>
           <div
-            className="progress-fill"
+            className={styles.progressFill}
             style={{
               width: `${score}%`,
               background: color,

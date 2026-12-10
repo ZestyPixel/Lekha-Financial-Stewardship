@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/useAuth";
-import "./TransactionOtpVerify.css";
+import styles from "./TransactionOtpVerify.module.css";
+import formStyles from "../../styles/forms.module.css";
 
 export default function TransactionOtpVerify({
   message,
@@ -8,6 +10,7 @@ export default function TransactionOtpVerify({
   onVerified,
   onCancel,
 }) {
+  const { t } = useTranslation("translation", { keyPrefix: "transactionOtp" });
   const { verifyTransactionOtp } = useAuth();
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
@@ -34,12 +37,12 @@ export default function TransactionOtpVerify({
   }
 
   return (
-    <div className="otp-verify-screen">
-      <h1 className="otp-verify-title">Verify to Continue</h1>
-      <p className="otp-verify-message">{message}</p>
+    <div className={styles.screen}>
+      <h1 className={styles.title}>{t("title")}</h1>
+      {message && <p className={styles.message}>{message}</p>}
 
       {reasons?.length > 0 && (
-        <div className="otp-verify-reasons">
+        <div className={styles.reasons}>
           <ul>
             {reasons.map((reason, index) => (
               <li key={index}>{reason}</li>
@@ -48,40 +51,38 @@ export default function TransactionOtpVerify({
         </div>
       )}
 
-      <p className="otp-verify-subtext">
-        We've emailed a verification code to confirm this transaction.
-      </p>
+      <p className={styles.subtext}>{t("message")}</p>
 
-      <form className="otp-verify-form" onSubmit={handleSubmit}>
+      <form className={styles.form} onSubmit={handleSubmit}>
         <input
           id="transactionOtp"
           name="transactionOtp"
-          className="email-bar"
+          className={`${formStyles.input} ${styles.otpInput}`}
           type="text"
           inputMode="numeric"
           maxLength={6}
-          placeholder="6-digit code"
+          placeholder={t("placeholder")}
           value={otp}
           onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
           autoFocus
         />
-        {error ? <div className="error">{error}</div> : null}
+        {error ? <div className={formStyles.fieldError}>{error}</div> : null}
 
-        <div className="otp-verify-actions">
+        <div className={styles.actions}>
           <button
             type="submit"
-            className="sign-in"
+            className={formStyles.primaryBtn}
             disabled={verifying || otp.length !== 6}
           >
-            {verifying ? "Verifying..." : "Verify"}
+            {verifying ? t("verifying") : t("verifyButton")}
           </button>
           <button
             type="button"
-            className="ask-hisaab"
+            className={formStyles.secondaryBtn}
             onClick={onCancel}
             disabled={verifying}
           >
-            Cancel
+            {t("cancelButton")}
           </button>
         </div>
       </form>

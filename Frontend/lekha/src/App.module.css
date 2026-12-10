@@ -1,0 +1,37 @@
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.appHeader {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: var(--color-bg-chrome);
+}
+
+.appMain {
+  flex: 1;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: var(--spacing-lg);
+  padding-top: 96px;
+  transition: filter var(--transition-base);
+}
+
+.appFooter {
+  margin-top: auto;
+  transition: filter var(--transition-base);
+}
+
+.sidebarOpen {
+  filter: blur(3px);
+}
+
+@media (max-width: 640px) {
+  .appMain {
+    padding: 88px 14px 24px;
+  }
+}

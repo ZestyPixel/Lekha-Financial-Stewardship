@@ -1,10 +1,16 @@
+import { useTranslation } from "react-i18next";
+import cardStyles from "../../styles/cards.module.css";
+
 export default function WithdrawTransfer({ Title }) {
+  const { t } = useTranslation("translation", { keyPrefix: "wealth" });
   return (
-    <div className="Total-expenses card">
-      <div className="heading">{Title}</div>
-      <p className="Total-expense-amount-wealth ">
-        Move money between accounts or withdraw your investment proceeds instantly.
-      </p>
+    <div className={`${cardStyles.blueCard} ${cardStyles.blueCardFixed}`}>
+      <div>
+        <div className={cardStyles.cardHeading}>
+          {Title || t("transferWithdraw")}
+        </div>
+        <p className={cardStyles.cardBody}>{t("cards.transferDesc")}</p>
+      </div>
     </div>
   );
 }

@@ -1,9 +1,12 @@
-import "./Goals.css";
 import { useState, useEffect } from "react";
 import { useFormik } from "formik";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/useAuth";
 import { useFinance } from "../../context/useFinance";
+import { getNumberLocale } from "../../utils/functions";
 import GoalCard from "../../components/goalCard/GoalCard";
+import cardStyles from "../../styles/cards.module.css";
+import formStyles from "../../styles/forms.module.css";
 
 function toDateInputValue(raw) {
   if (!raw) return "";
@@ -13,6 +16,8 @@ function toDateInputValue(raw) {
 }
 
 export default function SetGoal() {
+  const { t, i18n } = useTranslation();
+  const locale = getNumberLocale(i18n.resolvedLanguage || i18n.language);
   const { requestWithAuth } = useAuth();
   const { goals, refreshFinanceData } = useFinance();
 
@@ -21,19 +26,16 @@ export default function SetGoal() {
   const [banner, setBanner] = useState(null);
 
   useEffect(() => {
-    window.scroll({
-      top: 0,
-      behavior: "smooth",
-    });
+    window.scroll({ top: 0, behavior: "smooth" });
   }, []);
 
   const validate = (values) => {
     const errors = {};
 
     if (!values.goalName || !values.goalName.trim()) {
-      errors.goalName = "Required";
+      errors.goalName = t("validation.required");
     } else if (values.goalName.trim().length > 100) {
-      errors.goalName = "Must be 100 characters or less";
+      errors.goalName = t("validation.maxChars100");
     }
 
     const target = Number(values.targetAmount);
@@ -42,9 +44,9 @@ export default function SetGoal() {
       values.targetAmount === null ||
       !Number.isFinite(target)
     ) {
-      errors.targetAmount = "Required";
+      errors.targetAmount = t("validation.required");
     } else if (target <= 0) {
-      errors.targetAmount = "Amount must be greater than 0";
+      errors.targetAmount = t("validation.amountGreaterThanZero");
     }
 
     const progress = Number(values.currentProgress);
@@ -53,17 +55,17 @@ export default function SetGoal() {
       values.currentProgress === null ||
       !Number.isFinite(progress)
     ) {
-      errors.currentProgress = "Required";
+      errors.currentProgress = t("validation.required");
     } else if (progress < 0) {
-      errors.currentProgress = "Cannot be negative";
+      errors.currentProgress = t("validation.cannotBeNegative");
     }
 
     if (!values.targetDate) {
-      errors.targetDate = "Required";
+      errors.targetDate = t("validation.required");
     }
 
     if (!values.priority) {
-      errors.priority = "Required";
+      errors.priority = t("validation.required");
     }
 
     return errors;
@@ -106,8 +108,8 @@ export default function SetGoal() {
           setBanner({
             type: "success",
             text: editingGoal
-              ? "Goal updated successfully."
-              : "Goal added successfully.",
+              ? t("goals.updatedSuccess")
+              : t("goals.addedSuccess"),
           });
         } else {
           setBanner({
@@ -138,7 +140,7 @@ export default function SetGoal() {
           setEditingGoal(null);
         }
         await refreshFinanceData();
-        setBanner({ type: "success", text: "Goal deleted." });
+        setBanner({ type: "success", text: t("goals.deletedSuccess") });
       } else {
         setBanner({
           type: "error",
@@ -155,11 +157,9 @@ export default function SetGoal() {
 
   return (
     <div>
-      <div className="card-container">
+      <div className={cardStyles.cardGrid}>
         {goals.length === 0 ? (
-          <p style={{ opacity: 0.75, padding: "1rem" }}>
-            No financial goals set yet. Create your first goal below.
-          </p>
+          <p className={cardStyles.emptyNotice}>{t("goals.empty")}</p>
         ) : (
           goals.map((point) => {
             const target = Number(point.targetAmount) || 0;
@@ -175,7 +175,7 @@ export default function SetGoal() {
                 Saved={saved}
                 Date={
                   point.targetDate
-                    ? new Date(point.targetDate).toLocaleDateString("en-IN")
+                    ? new Date(point.targetDate).toLocaleDateString(locale)
                     : "—"
                 }
                 Progress={pct}
@@ -192,141 +192,151 @@ export default function SetGoal() {
         )}
       </div>
 
-      <div className="box">
-        <div className="login-title">
-          {editingGoal ? "Update Financial Goal" : "Set Financial Goal"}
-        </div>
-        <form className="login-box" onSubmit={formik.handleSubmit}>
+      <div className={formStyles.formCard}>
+        <h2 className={formStyles.formTitle}>
+          {editingGoal ? t("goals.updateTitle") : t("goals.title")}
+        </h2>
+        <form className={formStyles.form} onSubmit={formik.handleSubmit}>
           {banner && (
             <div
-              className={`form-banner ${
+              className={`${formStyles.banner} ${
                 banner.type === "error"
-                  ? "form-banner-error"
-                  : "form-banner-success"
+                  ? formStyles.bannerError
+                  : formStyles.bannerSuccess
               }`}
             >
               {banner.text}
             </div>
           )}
 
-          <div className="form-group">
-            <label htmlFor="goalName" className="email-and-password">
-              Goal Name:
+          <div className={formStyles.formGroup}>
+            <label htmlFor="goalName" className={formStyles.label}>
+              {t("goals.goalName")}
             </label>
             <input
               id="goalName"
               name="goalName"
-              className="email-bar"
+              className={formStyles.input}
               type="text"
-              placeholder="Ex: Emergency Fund, Car Downpayment"
+              placeholder={t("goals.goalNamePlaceholder")}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.goalName}
             />
             {formik.touched.goalName && formik.errors.goalName ? (
-              <div className="error">{formik.errors.goalName}</div>
+              <div className={formStyles.fieldError}>
+                {formik.errors.goalName}
+              </div>
             ) : null}
           </div>
 
-          <div className="form-group">
-            <label htmlFor="targetAmount" className="email-and-password">
-              Target Amount:
+          <div className={formStyles.formGroup}>
+            <label htmlFor="targetAmount" className={formStyles.label}>
+              {t("goals.targetAmount")}
             </label>
             <input
               id="targetAmount"
               name="targetAmount"
-              className="email-bar"
+              className={formStyles.input}
               type="number"
-              placeholder="Ex: 50000"
+              placeholder={t("goals.targetAmountPlaceholder")}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.targetAmount}
             />
             {formik.touched.targetAmount && formik.errors.targetAmount ? (
-              <div className="error">{formik.errors.targetAmount}</div>
+              <div className={formStyles.fieldError}>
+                {formik.errors.targetAmount}
+              </div>
             ) : null}
           </div>
 
-          <div className="form-group">
-            <label htmlFor="currentProgress" className="email-and-password">
-              Current Saved:
+          <div className={formStyles.formGroup}>
+            <label htmlFor="currentProgress" className={formStyles.label}>
+              {t("goals.currentSaved")}
             </label>
             <input
               id="currentProgress"
               name="currentProgress"
-              className="email-bar"
+              className={formStyles.input}
               type="number"
-              placeholder="Ex: 5000"
+              placeholder={t("goals.currentSavedPlaceholder")}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.currentProgress}
             />
             {formik.touched.currentProgress && formik.errors.currentProgress ? (
-              <div className="error">{formik.errors.currentProgress}</div>
+              <div className={formStyles.fieldError}>
+                {formik.errors.currentProgress}
+              </div>
             ) : null}
           </div>
 
-          <div className="form-group">
-            <label htmlFor="targetDate" className="email-and-password">
-              Target Date:
+          <div className={formStyles.formGroup}>
+            <label htmlFor="targetDate" className={formStyles.label}>
+              {t("goals.targetDate")}
             </label>
             <input
               id="targetDate"
               name="targetDate"
-              className="email-bar"
+              className={formStyles.input}
               type="date"
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.targetDate}
             />
             {formik.touched.targetDate && formik.errors.targetDate ? (
-              <div className="error">{formik.errors.targetDate}</div>
+              <div className={formStyles.fieldError}>
+                {formik.errors.targetDate}
+              </div>
             ) : null}
           </div>
 
-          <div className="form-group">
-            <label htmlFor="priority" className="email-and-password">
-              Priority Level:
+          <div className={formStyles.formGroup}>
+            <label htmlFor="priority" className={formStyles.label}>
+              {t("goals.priorityLevel")}
             </label>
             <select
               id="priority"
               name="priority"
-              className="email-bar"
+              className={formStyles.select}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.priority}
             >
-              <option value="High">High</option>
-              <option value="Medium">Medium</option>
-              <option value="Low">Low</option>
+              <option value="High">{t("goals.priorities.high")}</option>
+              <option value="Medium">{t("goals.priorities.medium")}</option>
+              <option value="Low">{t("goals.priorities.low")}</option>
             </select>
             {formik.touched.priority && formik.errors.priority ? (
-              <div className="error">{formik.errors.priority}</div>
+              <div className={formStyles.fieldError}>
+                {formik.errors.priority}
+              </div>
             ) : null}
           </div>
 
           <button
             type="submit"
-            className="sign-up"
+            className={formStyles.primaryBtn}
             disabled={formik.isSubmitting}
           >
             {formik.isSubmitting
-              ? "Saving..."
+              ? t("common.saving")
               : editingGoal
-                ? "Save Goal Changes"
-                : "Set Goal"}
+                ? t("goals.saveChanges")
+                : t("goals.submitButton")}
           </button>
 
           {editingGoal && (
             <button
               type="button"
-              className="form-secondary-btn"
+              className={formStyles.secondaryBtn}
               onClick={() => {
                 setEditingGoal(null);
                 setBanner(null);
               }}
             >
-              Cancel Edit
+              {t("common.cancelEdit")}
             </button>
           )}
         </form>

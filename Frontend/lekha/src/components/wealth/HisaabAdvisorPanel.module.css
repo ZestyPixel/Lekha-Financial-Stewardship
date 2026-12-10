@@ -1,0 +1,96 @@
+.wrapper {
+  width: 100%;
+  max-width: 480px;
+}
+
+.loaderCard {
+  background: var(--gradient-card);
+  padding: 20px 24px;
+  border-radius: var(--radius-lg);
+  color: var(--color-gold);
+  box-shadow: var(--shadow-md);
+}
+
+.loaderText {
+  margin: 0 0 12px;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.loaderTrack {
+  width: 100%;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.loaderFill {
+  height: 100%;
+  width: 0%;
+  background: var(--color-gold);
+  border-radius: 999px;
+  animation: reviewLine 1.8s ease-in-out infinite;
+}
+
+@keyframes reviewLine {
+  0% {
+    width: 0%;
+  }
+  50% {
+    width: 100%;
+  }
+  100% {
+    width: 0%;
+  }
+}
+
+.resultCard {
+  padding: 20px 24px;
+  border-radius: var(--radius-lg);
+  color: #ffffff;
+  background: var(--gradient-card);
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  box-shadow: var(--shadow-md);
+}
+
+.headerBadgeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.panelHeading {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-gold);
+}
+
+.badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.row {
+  margin: 10px 0;
+  font-size: 0.96rem;
+  line-height: 1.5;
+}
+
+.row:last-child {
+  margin-bottom: 0;
+}
+
+.keyLabel {
+  color: var(--color-gold);
+  font-weight: 700;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
