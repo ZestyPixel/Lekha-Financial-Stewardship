@@ -1,75 +1,150 @@
 .sidebar {
-  position: fixed;
-  top: 76px;
-  left: 0;
-  bottom: 0;
-  width: 84px;
-  padding-top: 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
-  background-color: var(--color-surface);
-  border-right: 1px solid var(--color-border);
+  position: fixed;
+  background-color: white;
+  top: 80px;
+  left: 0px;
+  bottom: 0px;
+  width: 90px;
+  border-right: 1px solid gray;
+  gap: 30px;
   transform: translateX(-100%);
-  transition: transform var(--transition-base);
-  z-index: 950;
+  transition: transform 0.2s ease-in-out;
+  z-index: 100;
 }
 
 .active {
   transform: translateX(0);
-  box-shadow: var(--shadow-lg);
-}
-
-.navBtn {
-  position: relative;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-text-primary);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast);
-}
-
-.navBtn:hover {
-  background-color: var(--color-hover-subtle);
-  color: var(--color-brand);
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 1);
 }
 
 .tooltip {
   opacity: 0;
+  transition: opacity 0.3s;
   pointer-events: none;
+  background-color: black;
+  color: white;
+  font-size: 20px;
+  border-radius: 4px;
+  padding: 3px 5px;
+  margin-top: 2px;
+  left: 100%;
+  top: 100%;
   position: absolute;
-  left: calc(100% + 10px);
-  top: 50%;
-  transform: translateY(-50%);
-  padding: 5px 10px;
-  border-radius: 6px;
-  font-size: 0.85rem;
-  font-weight: 600;
   white-space: nowrap;
-  background-color: var(--tooltip-bg);
-  color: var(--tooltip-text);
-  box-shadow: var(--shadow-sm);
-  transition: opacity var(--transition-fast);
 }
 
-.navBtn:hover .tooltip {
+.homeButton {
+  border: none;
+  background: transparent;
+  padding: 0;
+  outline: none;
+  cursor: pointer;
+  margin-top: 12px;
+  position: relative;
+  height: 40px;
+  width: 40px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.homeIcon {
+  height: 36px;
+  width: 36px;
+  border-radius: 50%;
+}
+
+.homeIcon:hover,
+.homeButton:hover {
+  background-color: lightgray;
+}
+
+.goalsButton,
+.darkModeButton,
+.debtButton {
+  border: none;
+  background: transparent;
+  padding: 0;
+  outline: none;
+  cursor: pointer;
+  margin-top: 40px;
+  position: relative;
+  border-radius: 50%;
+  height: 40px;
+  width: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: inherit;
+}
+
+.goalsButton:hover,
+.darkModeButton:hover,
+.debtButton:hover {
+  background-color: lightgray;
+}
+
+.homeButton:hover .tooltip,
+.goalsButton:hover .tooltip,
+.darkModeButton:hover .tooltip,
+.debtButton:hover .tooltip {
   opacity: 1;
+}
+
+.goalsIcon {
+  height: 32px;
+  width: 32px;
+  border-radius: 50%;
+}
+
+.darkIcon {
+  height: 32px;
+  width: 32px;
+}
+
+:global(.dark-theme) .sidebar {
+  background-color: #1a1a1a;
+  color: white;
+  border-right: 1px solid #333;
+}
+
+:global(.dark-theme) .darkIcon,
+:global(.dark-theme) .homeIcon {
+  filter: brightness(0) invert(1);
+}
+
+:global(.dark-theme) .goalsIcon {
+  filter: none;
+  background: white;
+  padding: 2px;
+}
+
+:global(.dark-theme) .debtButton svg {
+  color: white;
+}
+
+:global(.dark-theme) .homeIcon:hover,
+:global(.dark-theme) .homeButton:hover,
+:global(.dark-theme) .darkModeButton:hover,
+:global(.dark-theme) .goalsButton:hover,
+:global(.dark-theme) .debtButton:hover {
+  background-color: #333;
+}
+
+:global(.dark-theme) .tooltip {
+  background-color: white;
+  color: black;
 }
 
 :global([dir="rtl"]) .sidebar {
   left: auto;
   right: 0;
   border-right: none;
-  border-left: 1px solid var(--color-border);
+  border-left: 1px solid gray;
   transform: translateX(100%);
 }
 
@@ -79,11 +154,5 @@
 
 :global([dir="rtl"]) .tooltip {
   left: auto;
-  right: calc(100% + 10px);
-}
-
-@media (max-width: 640px) {
-  .sidebar {
-    top: 68px;
-  }
+  right: 100%;
 }

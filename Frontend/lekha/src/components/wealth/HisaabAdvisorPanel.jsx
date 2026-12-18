@@ -11,10 +11,8 @@ export default function HisaabAdvisorPanel({ loading, error, answer }) {
     <div className={styles.wrapper}>
       {loading && (
         <div className={styles.loaderCard}>
-          <p className={styles.loaderText}>{t("reviewing")}...</p>
-          <div className={styles.loaderTrack}>
-            <div className={styles.loaderFill} />
-          </div>
+          <p className={styles.loaderText}>{t("reviewing")}</p>
+          <div className={styles.loaderFill} />
         </div>
       )}
 
@@ -26,34 +24,27 @@ export default function HisaabAdvisorPanel({ loading, error, answer }) {
 
       {!loading && answer && (
         <div className={styles.resultCard}>
-          <div className={styles.headerBadgeRow}>
-            <h3 className={styles.panelHeading}>{t("verdictTitle")}</h3>
-            <span className={styles.badge}>
-              {answer.decision} • {answer.risk} {t("riskSuffix")}
-            </span>
-          </div>
-
           <p className={styles.row}>
-            <span className={styles.keyLabel}>{t("decision")}</span>{" "}
+            <strong className={styles.keyLabel}>{t("decision")}</strong>{" "}
             {answer.decision}
           </p>
           <p className={styles.row}>
-            <span className={styles.keyLabel}>{t("riskLevel")}</span>{" "}
+            <strong className={styles.keyLabel}>{t("risk")}</strong>{" "}
             {answer.risk}
           </p>
           <p className={styles.row}>
-            <span className={styles.keyLabel}>{t("analysis")}</span>{" "}
+            <strong className={styles.keyLabel}>{t("reason")}</strong>{" "}
             {answer.reason}
           </p>
           {answer.impact && (
             <p className={styles.row}>
-              <span className={styles.keyLabel}>{t("impact")}</span>{" "}
+              <strong className={styles.keyLabel}>{t("impact")}</strong>{" "}
               {answer.impact}
             </p>
           )}
           {answer.alternative && (
             <p className={styles.row}>
-              <span className={styles.keyLabel}>{t("alternative")}</span>{" "}
+              <strong className={styles.keyLabel}>{t("alternative")}</strong>{" "}
               {answer.alternative}
             </p>
           )}

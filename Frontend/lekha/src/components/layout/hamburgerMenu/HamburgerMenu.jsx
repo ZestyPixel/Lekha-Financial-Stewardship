@@ -1,4 +1,4 @@
-import { House, Target, Moon, Sun, Landmark } from "lucide-react";
+import { Landmark } from "lucide-react";
 import styles from "./HamburgerMenu.module.css";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -9,40 +9,59 @@ function Hamburger({ isOpen, onClose }) {
   const { t } = useTranslation("translation", { keyPrefix: "sidebar" });
 
   return (
-    <aside className={`${styles.sidebar} ${isOpen ? styles.active : ""}`}>
-      <Link to="/homepage" onClick={onClose}>
-        <button className={styles.navBtn} type="button" aria-label={t("home")}>
-          <House size={24} />
-          <div className={styles.tooltip}>{t("home")}</div>
-        </button>
-      </Link>
+    <div className={`${styles.sidebar} ${isOpen ? styles.active : ""}`}>
+      <div>
+        <Link to="/homepage" onClick={onClose}>
+          <button className={styles.homeButton} type="button">
+            <img
+              className={styles.homeIcon}
+              src="/images/home.svg"
+              alt={t("home")}
+            />
+            <div className={styles.tooltip}>{t("home")}</div>
+          </button>
+        </Link>
 
-      <Link to="/goals" onClick={onClose}>
-        <button className={styles.navBtn} type="button" aria-label={t("goals")}>
-          <Target size={24} />
-          <div className={styles.tooltip}>{t("goals")}</div>
-        </button>
-      </Link>
-
-      <button
-        className={styles.navBtn}
-        type="button"
-        onClick={toggleTheme}
-        aria-label={isDark ? t("lightMode") : t("darkMode")}
-      >
-        {isDark ? <Sun size={24} /> : <Moon size={24} />}
-        <div className={styles.tooltip}>
-          {isDark ? t("lightMode") : t("darkMode")}
+        <div>
+          <Link to="/goals" onClick={onClose}>
+            <button className={styles.goalsButton} type="button">
+              <img
+                className={styles.goalsIcon}
+                src="/images/GoalsIcon.jpeg"
+                alt={t("goals")}
+              />
+              <div className={styles.tooltip}>{t("goals")}</div>
+            </button>
+          </Link>
         </div>
-      </button>
 
-      <Link to="/debt" onClick={onClose}>
-        <button className={styles.navBtn} type="button" aria-label={t("debt")}>
-          <Landmark size={24} />
-          <div className={styles.tooltip}>{t("debt")}</div>
-        </button>
-      </Link>
-    </aside>
+        <div>
+          <button
+            className={styles.darkModeButton}
+            type="button"
+            onClick={toggleTheme}
+          >
+            <img
+              className={styles.darkIcon}
+              src="/images/dark-mode-6682.svg"
+              alt={isDark ? t("lightMode") : t("darkMode")}
+            />
+            <div className={styles.tooltip}>
+              {isDark ? t("lightMode") : t("darkMode")}
+            </div>
+          </button>
+        </div>
+
+        <div>
+          <Link to="/debt" onClick={onClose}>
+            <button className={styles.debtButton} type="button">
+              <Landmark size={28} />
+              <div className={styles.tooltip}>{t("debt")}</div>
+            </button>
+          </Link>
+        </div>
+      </div>
+    </div>
   );
 }
 

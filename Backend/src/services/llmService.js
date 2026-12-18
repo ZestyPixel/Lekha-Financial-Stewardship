@@ -12,9 +12,10 @@ function getActiveAiProvider() {
 }
 
 function getLmStudioBaseUrl() {
-  const raw = (
-    process.env.LMSTUDIO_BASE_URL || "http://localhost:1234/v1"
-  ).replace(/\/+$/, "");
+  const raw = (process.env.LMSTUDIO_BASE_URL || "http://127.0.0.1:1234/v1")
+    .trim()
+    .replace(/^http:\/\/localhost(?=[:/]|$)/i, "http://127.0.0.1")
+    .replace(/\/+$/, "");
   return raw.endsWith("/v1") ? raw : `${raw}/v1`;
 }
 
@@ -22,7 +23,7 @@ async function resolveLmStudioModel(baseUrl) {
   const explicitModel = (process.env.LMSTUDIO_MODEL || "").trim();
   if (explicitModel) return explicitModel;
 
-  const modelsRes = await axios.get(`${baseUrl}/models`, { timeout: 5000 });
+  const modelsRes = await axios.get(`${baseUrl}/models`, { timeout: 8000 });
   const models = modelsRes.data?.data;
 
   if (!Array.isArray(models) || models.length === 0) {
@@ -43,7 +44,11 @@ async function callLmStudio(prompt, { jsonMode = false } = {}) {
   try {
     model = await resolveLmStudioModel(baseUrl);
   } catch (err) {
-    if (err.code === "ECONNREFUSED" || err.code === "ETIMEDOUT") {
+    if (
+      err.code === "ECONNREFUSED" ||
+      err.code === "ETIMEDOUT" ||
+      err.code === "ECONNABORTED"
+    ) {
       throw new Error(
         `LM Studio is not reachable at ${baseUrl}. Make sure LM Studio Local Server is running.`,
       );
@@ -51,15 +56,28 @@ async function callLmStudio(prompt, { jsonMode = false } = {}) {
     throw err;
   }
 
-  const response = await axios.post(
-    `${baseUrl}/chat/completions`,
-    {
-      model,
-      messages: [{ role: "user", content: prompt }],
-      temperature: jsonMode ? 0.1 : 0.4,
-    },
-    { timeout: 90000 },
-  );
+  const basePayload = {
+    model,
+    messages: [{ role: "user", content: prompt }],
+    temperature: jsonMode ? 0.1 : 0.4,
+  };
+
+  let response;
+  try {
+    response = await axios.post(
+      `${baseUrl}/chat/completions`,
+      { ...basePayload, reasoning_effort: "none" },
+      { timeout: 180000 },
+    );
+  } catch (err) {
+    if (err.response?.status === 400) {
+      response = await axios.post(`${baseUrl}/chat/completions`, basePayload, {
+        timeout: 180000,
+      });
+    } else {
+      throw err;
+    }
+  }
 
   return response.data?.choices?.[0]?.message?.content || "";
 }

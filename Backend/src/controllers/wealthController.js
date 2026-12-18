@@ -95,7 +95,7 @@ async function updateSipStatus(req, res) {
     const sip = await Sip.findOneAndUpdate(
       { _id: req.params.id, userId: req.userId },
       { $set: { status: req.body.status } },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     );
     if (!sip) {
       return res.status(404).json({ success: false, error: "SIP not found" });

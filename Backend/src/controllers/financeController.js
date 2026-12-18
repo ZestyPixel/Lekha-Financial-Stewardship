@@ -23,7 +23,7 @@ async function addAsset(req, res) {
     };
 
     const asset = await Asset.findOneAndUpdate({ userId, type }, update, {
-      new: true,
+      returnDocument: "after",
       upsert: true,
       setDefaultsOnInsert: true,
     });
@@ -44,7 +44,7 @@ async function updateAsset(req, res) {
     const asset = await Asset.findOneAndUpdate(
       { _id: req.params.id, userId: req.userId },
       { $set: req.body },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     );
     if (!asset) {
       return res.status(404).json({ success: false, error: "Asset not found" });
@@ -155,7 +155,7 @@ async function updateGoal(req, res) {
     const goal = await Goal.findOneAndUpdate(
       { _id: req.params.id, userId: req.userId },
       { $set: req.body },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     );
     if (!goal) {
       return res.status(404).json({ success: false, error: "Goal not found" });

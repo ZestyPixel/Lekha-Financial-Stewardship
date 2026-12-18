@@ -108,7 +108,7 @@ async function setProfile(req, res) {
     await Profile.findOneAndUpdate(
       { userId },
       { $set: profileUpdate },
-      { upsert: true, new: true },
+      { upsert: true, returnDocument: "after" },
     );
 
     if (duressPin) {

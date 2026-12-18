@@ -1,4 +1,3 @@
-import { Menu, UserCircle } from "lucide-react";
 import { useAuth } from "../../../context/useAuth";
 import styles from "./NavBar.module.css";
 import { Link } from "react-router-dom";
@@ -16,20 +15,21 @@ export default function Navbar({ onToggleSidebar, onCloseSidebar }) {
     <div className={styles.header}>
       <div className={styles.left}>
         <button
-          className={styles.iconBtn}
+          className={styles.hamburgerButton}
           type="button"
           onClick={onToggleSidebar}
-          aria-label="Toggle navigation menu"
         >
-          <Menu size={24} />
+          <img
+            className={styles.hamburgerIcon}
+            src="/images/dehaze_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg"
+            alt="menu"
+          />
           <div className={styles.tooltip}>{t("app.title")}</div>
         </button>
       </div>
 
       <div className={styles.middle}>
-        <Link to="/homepage" onClick={onCloseSidebar}>
-          <p className={styles.title}>{t("app.title")}</p>
-        </Link>
+        <p className={styles.title}>{t("app.title")}</p>
       </div>
 
       <div className={styles.right}>
@@ -48,12 +48,12 @@ export default function Navbar({ onToggleSidebar, onCloseSidebar }) {
         </select>
 
         <Link to="/profile" onClick={onCloseSidebar}>
-          <button
-            className={styles.iconBtn}
-            type="button"
-            aria-label={t("profile.title")}
-          >
-            <UserCircle size={26} />
+          <button className={styles.profileButton} type="button">
+            <img
+              className={styles.profileIcon}
+              src="/images/Fa-Team-Fontawesome-FontAwesome-Circle-User.svg"
+              alt="profile"
+            />
             <div className={styles.tooltip}>{t("profile.title")}</div>
           </button>
         </Link>

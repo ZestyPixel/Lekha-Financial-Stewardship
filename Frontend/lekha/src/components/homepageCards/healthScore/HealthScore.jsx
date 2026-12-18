@@ -33,7 +33,9 @@ export default function HealthScore({ scoreData: propScoreData }) {
   const formattedZero = new Intl.NumberFormat(locale).format(0);
 
   return (
-    <div className={`${cardStyles.blueCard} ${cardStyles.blueCardFixed}`}>
+    <div
+      className={`${cardStyles.blueCard} ${cardStyles.blueCardFixed} ${styles.healthCard}`}
+    >
       <div className={cardStyles.cardHeading}>
         {tDash("financialHealthScore")}
       </div>

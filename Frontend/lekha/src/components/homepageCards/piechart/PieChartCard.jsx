@@ -58,14 +58,14 @@ export default function PieChartCard({ Data = [] }) {
     >
       <div className={styles.heading}>{t("netWorth")}</div>
 
-      <ResponsiveContainer width="100%" height={175}>
+      <ResponsiveContainer width="100%" height={190}>
         <PieChart>
           <Pie
             data={chartData}
             cx="40%"
-            cy="46%"
-            innerRadius="68%"
-            outerRadius="88%"
+            cy="42%"
+            innerRadius="70%"
+            outerRadius="89%"
             paddingAngle={5}
             dataKey="value"
           >
@@ -79,17 +79,17 @@ export default function PieChartCard({ Data = [] }) {
                       y={cy - 2}
                       textAnchor="middle"
                       fill="white"
-                      fontSize={18}
+                      fontSize={20}
                       fontWeight={600}
                     >
                       {t("total")}
                     </text>
                     <text
                       x={cx + 1}
-                      y={cy + 20}
+                      y={cy + 22}
                       textAnchor="middle"
                       fill="white"
-                      fontSize={16}
+                      fontSize={18}
                       fontWeight={700}
                     >
                       ₹{formattedTotal}
@@ -114,7 +114,7 @@ export default function PieChartCard({ Data = [] }) {
             wrapperStyle={{
               marginLeft: "5px",
               paddingLeft: "0px",
-              marginTop: "12px",
+              marginTop: "20px",
             }}
           />
         </PieChart>

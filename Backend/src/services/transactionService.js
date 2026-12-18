@@ -39,7 +39,7 @@ async function applyLumpsumBalances(userId, payload) {
   await Asset.findOneAndUpdate(
     { userId, type: resolveAssetBucket(assetType) },
     { $inc: { currentValue: amount } },
-    { upsert: true, new: true, setDefaultsOnInsert: true },
+    { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
   );
   await Asset.findOneAndUpdate(
     { userId, type: "Bank Account" },
@@ -59,7 +59,7 @@ async function applySipBalances(userId, payload) {
   await Asset.findOneAndUpdate(
     { userId, type: resolveAssetBucket(assetType) },
     { $inc: { currentValue: amount } },
-    { upsert: true, new: true, setDefaultsOnInsert: true },
+    { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
   );
   await Asset.findOneAndUpdate(
     { userId, type: "Bank Account" },
@@ -111,7 +111,7 @@ async function applyTransferWithdrawBalances(userId, payload) {
     await Asset.findOneAndUpdate(
       { userId, type: "Bank Account" },
       { $inc: { currentValue: amount } },
-      { upsert: true, new: true, setDefaultsOnInsert: true },
+      { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
     );
 
     if (investment) {

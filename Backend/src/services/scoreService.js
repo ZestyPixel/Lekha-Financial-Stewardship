@@ -174,7 +174,7 @@ async function calculateAndSaveScore(userId) {
         breakdown,
       },
     },
-    { upsert: true, new: true },
+    { upsert: true, returnDocument: "after" },
   );
 
   return { score, breakdown };

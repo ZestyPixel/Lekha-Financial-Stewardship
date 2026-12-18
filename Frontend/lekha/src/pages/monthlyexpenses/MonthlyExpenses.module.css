@@ -1,11 +1,16 @@
 .overviewBox {
   max-width: 860px;
-  margin: 16px auto 28px;
+  margin: 0 auto 28px;
   padding: 20px 24px;
-  border-radius: var(--radius-lg);
-  background-color: var(--color-surface);
-  border: 1.5px solid var(--color-border);
-  box-shadow: var(--shadow-sm);
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+:global(.dark-theme) .overviewBox {
+  background: #1e1e1e;
+  border-color: #333333;
 }
 
 .overviewHeader {
@@ -18,33 +23,33 @@
 
 .overviewTitle {
   margin: 0;
-  font-size: 1.2rem;
-  color: var(--color-text-primary);
 }
 
 .categoryPills {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 14px 0 16px;
+  margin: 12px 0 16px;
 }
 
 .pill {
   padding: 5px 12px;
   border-radius: 999px;
   background: rgba(0, 64, 255, 0.1);
-  color: var(--color-brand);
-  font-size: 0.82rem;
+  color: #0040ff;
+  font-size: 13px;
   font-weight: 600;
 }
 
 :global(.dark-theme) .pill {
-  background: rgba(111, 163, 255, 0.18);
+  background: rgba(74, 125, 255, 0.2);
+  color: #93c5fd;
 }
 
 .emptyText {
-  color: var(--color-text-muted);
-  margin: 12px 0 0;
+  opacity: 0.75;
+  margin-top: 12px;
+  margin-bottom: 0;
 }
 
 .tableWrap {
@@ -55,17 +60,12 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: 14px;
 }
 
 .table th,
 .table td {
   text-align: left;
-  padding: 9px 10px;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.table th {
-  font-weight: 700;
-  color: var(--color-text-secondary);
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.25);
 }

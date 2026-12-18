@@ -3,36 +3,32 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 2rem 1.25rem;
+  padding: 2rem 1rem;
   max-width: 480px;
-  margin: 32px auto;
-  background-color: var(--color-surface);
-  border: 1.5px solid var(--color-border-strong);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-lg);
+  margin: 0 auto;
 }
 
 .title {
-  margin: 0 0 0.5rem;
-  font-size: 1.75rem;
-  color: var(--color-text-primary);
+  margin-bottom: 0.5rem;
 }
 
 .message {
   font-weight: 600;
-  margin: 0 0 0.75rem;
+  margin-bottom: 0.5rem;
 }
 
 .reasons {
   text-align: left;
   margin-bottom: 1rem;
-  color: var(--color-text-secondary);
 }
 
 .subtext {
-  color: var(--color-text-muted);
-  margin: 0 0 1.25rem;
-  font-size: 0.95rem;
+  color: #555;
+  margin-bottom: 1.5rem;
+}
+
+:global(.dark-theme) .subtext {
+  color: #ccc;
 }
 
 .form {
@@ -44,9 +40,8 @@
 
 .otpInput {
   text-align: center;
-  letter-spacing: 6px;
-  font-size: 1.25rem;
-  font-weight: 700;
+  letter-spacing: 4px;
+  font-size: 1.1rem;
 }
 
 .actions {
@@ -58,5 +53,4 @@
 
 .actions button {
   flex: 1;
-  margin-top: 0;
 }

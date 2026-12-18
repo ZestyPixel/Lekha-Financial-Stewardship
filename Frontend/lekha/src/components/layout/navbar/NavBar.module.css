@@ -2,21 +2,22 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 76px;
-  padding: 0 20px;
-  width: 100%;
+  flex-direction: row;
+  border-bottom: 1px solid gray;
+  height: 5rem;
   position: fixed;
+  width: 100%;
+  background-color: #f5f5f5;
   top: 0;
   left: 0;
   z-index: 1000;
-  background-color: var(--color-bg-chrome);
-  border-bottom: 1px solid var(--color-border);
 }
 
 .left {
   display: flex;
   align-items: center;
-  min-width: 120px;
+  justify-content: center;
+  width: 19rem;
 }
 
 .middle {
@@ -28,133 +29,193 @@
 
 .title {
   margin: 0;
-  color: var(--color-brand);
-  font-family: "Impact", "Arial Black", sans-serif;
-  font-size: 2.2rem;
+  color: #0033cc;
+  font-family: "Impact", sans-serif;
+  font-size: 2.5rem;
   font-weight: 500;
-  letter-spacing: 0.5px;
 }
 
 .right {
+  color: white;
+  font-family: Roboto, Arial, sans-serif;
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 14px;
-  min-width: 120px;
-}
-
-.iconBtn {
-  position: relative;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
   justify-content: center;
-  color: var(--color-text-primary);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  transition: background-color var(--transition-fast);
+  flex-direction: row;
+  margin-left: auto;
+  align-items: center;
+  gap: 1.5625rem;
 }
 
-.iconBtn:hover {
-  background-color: var(--color-hover-subtle);
+.hamburgerButton {
+  border: none;
+  background: transparent;
+  padding-left: 6px;
+  outline: none;
+  cursor: pointer;
+  position: relative;
+  height: 35px;
+  width: 35px;
+  border-radius: 50%;
+  margin-right: 10rem;
+}
+
+.hamburgerButton:hover {
+  background-color: lightgray;
+}
+
+.hamburgerIcon {
+  border: none;
+  filter: invert(78%) sepia(0%) saturate(0%) hue-rotate(177deg) brightness(50%)
+    contrast(91%);
+}
+
+.profileButton {
+  border: none;
+  background: transparent;
+  padding: 0;
+  outline: none;
+  cursor: pointer;
+  position: relative;
+  width: 3.125rem;
+  height: 3.125rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+}
+
+.profileButton:hover {
+  background-color: lightgray;
+}
+
+.profileIcon {
+  height: 2.5rem;
+  width: 2.5rem;
+  border-radius: 50%;
 }
 
 .tooltip {
   opacity: 0;
+  transition: opacity 0.3s;
   pointer-events: none;
+  background-color: black;
+  color: white;
+  font-size: 20px;
+  border-radius: 4px;
+  padding: 3px 5px;
+  margin-top: 2px;
+  left: 100%;
+  top: 100%;
+  transform: translateY(-50%);
   position: absolute;
-  top: calc(100% + 6px);
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 0.8rem;
-  font-weight: 600;
   white-space: nowrap;
-  background-color: var(--tooltip-bg);
-  color: var(--tooltip-text);
-  box-shadow: var(--shadow-sm);
-  transition: opacity var(--transition-fast);
-  z-index: 1010;
 }
 
-.iconBtn:hover .tooltip {
+.hamburgerButton:hover .tooltip,
+.profileButton:hover .tooltip {
   opacity: 1;
 }
 
 .langSwitcher {
-  background-color: var(--color-surface);
-  border: 1.5px solid var(--color-brand);
-  border-radius: 999px;
-  padding: 5px 12px;
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--color-brand);
+  background-color: white;
+  border: 1.5px solid #0033cc;
+  border-radius: 20px;
+  padding: 0.4rem 1.6rem 0.4rem 0.9rem;
+  font-size: 1.6875rem;
+  font-weight: 600;
+  color: #0033cc;
   cursor: pointer;
   outline: none;
-  transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast);
+  transition: all 0.2s ease;
 }
 
 .langSwitcher:hover {
   background-color: #0033cc;
-  color: #ffffff;
+  color: white;
+}
+
+.langSwitcher:focus {
+  box-shadow: 0 0 0 2px rgba(0, 51, 204, 0.3);
 }
 
 .logoutBtn {
-  height: 38px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 1.5px solid var(--color-brand);
-  font-size: 0.92rem;
-  font-weight: 700;
-  background-color: var(--color-surface);
-  color: #dc2626;
-  cursor: pointer;
+  margin-right: 0.625rem;
+  min-width: 5.625rem;
+  padding: 0 0.65rem;
+  height: 2.5rem;
+  border-radius: 25px;
+  border: #0033cc 1px solid;
+  font-size: 1.125rem;
+  font-weight: bold;
+  background-color: white;
+  color: red;
   white-space: nowrap;
-  transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast);
+}
+
+.logoutBtn:focus,
+.logoutBtn:active {
+  color: #0033cc;
+  background-color: white;
+  border-color: #0033cc;
+}
+
+:global(.dark-theme) .header {
+  background-color: #1a1a1a;
+  color: white;
+  border-bottom-color: #333;
+}
+
+:global(.dark-theme) .title {
+  color: #6b9fff;
+}
+
+:global(.dark-theme) .hamburgerIcon,
+:global(.dark-theme) .profileIcon {
+  filter: brightness(0) invert(1);
+}
+
+:global(.dark-theme) .hamburgerButton:hover,
+:global(.dark-theme) .profileButton:hover {
+  background-color: #333;
+}
+
+:global(.dark-theme) .tooltip {
+  background-color: white;
+  color: black;
+}
+
+:global(.dark-theme) .langSwitcher {
+  background-color: #1a1a1a;
+  color: #6b9fff;
+  border-color: #6b9fff;
+}
+
+:global(.dark-theme) .langSwitcher:hover {
+  background-color: #0033cc;
+  color: white;
 }
 
 :global(.dark-theme) .logoutBtn {
-  color: #f87171;
+  background-color: #1a1a1a;
+  color: #ff6b6b;
+  border-color: #6b9fff;
 }
 
-.logoutBtn:hover {
-  background-color: #dc2626;
-  border-color: #dc2626;
-  color: #ffffff;
-}
-
-@media (max-width: 640px) {
-  .header {
-    padding: 0 10px;
-    height: 68px;
+@media (max-width: 768px) {
+  .left {
+    width: auto;
+    padding-left: 0.75rem;
   }
 
-  .left,
+  .hamburgerButton {
+    margin-right: 0;
+  }
+
   .right {
-    min-width: auto;
-    gap: 8px;
+    gap: 0.625rem;
   }
 
-  .title {
-    font-size: 1.65rem;
-  }
-
-  .langSwitcher {
-    padding: 4px 8px;
-    font-size: 0.85rem;
-  }
-
-  .logoutBtn {
-    padding: 0 10px;
-    font-size: 0.82rem;
-    height: 34px;
+  .profileButton {
+    margin-left: 0.25rem;
   }
 }

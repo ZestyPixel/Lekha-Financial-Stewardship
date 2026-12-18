@@ -29,7 +29,7 @@ async function storeOtp({ userId, plainCode, purpose, pendingAction = null }) {
 
   await Session.findOneAndUpdate({ userId }, update, {
     upsert: true,
-    new: true,
+    returnDocument: "after",
   });
 
   return { expiresInSeconds: OTP_TTL_MS / 1000 };
